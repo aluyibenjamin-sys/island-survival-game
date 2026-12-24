@@ -59,6 +59,16 @@ func _build_world() -> void:
 	hill.material_override = grass
 	add_child(hill)
 
+	# Invisible collision floor keeps the player on the island while terrain evolves.
+	var ground := StaticBody3D.new()
+	ground.position.y = -0.35
+	var ground_shape := CollisionShape3D.new()
+	var ground_box := BoxShape3D.new()
+	ground_box.size = Vector3(48, 1, 48)
+	ground_shape.shape = ground_box
+	ground.add_child(ground_shape)
+	add_child(ground)
+
 	_add_rock(Vector3(-7, 1.0, -4), Vector3(2.2, 1.6, 1.7))
 	_add_rock(Vector3(8, 0.4, -8), Vector3(2.8, 1.1, 2.0))
 	_add_rock(Vector3(5, 0.8, 6), Vector3(1.7, 1.4, 1.6))
