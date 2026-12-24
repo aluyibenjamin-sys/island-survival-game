@@ -2,6 +2,7 @@ extends Node3D
 
 const ISLAND_RADIUS := 34.0
 const TERRAIN_RESOLUTION := 72
+var terrain_noise: FastNoiseLite
 
 func _ready() -> void:
 	_build_world()
@@ -52,11 +53,11 @@ func _build_world() -> void:
 	_add_tree(Vector3(2, 0.0, -20))
 
 func _create_terrain() -> void:
-	var noise := FastNoiseLite.new()
-	noise.seed = 8241
-	noise.frequency = 0.055
-	noise.fractal_octaves = 4
-	noise.fractal_gain = 0.48
+	terrain_noise = FastNoiseLite.new()
+	terrain_noise.seed = 8241
+	terrain_noise.frequency = 0.055
+	terrain_noise.fractal_octaves = 4
+	terrain_noise.fractal_gain = 0.48
 
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -67,10 +68,10 @@ func _create_terrain() -> void:
 			var z0 := -ISLAND_RADIUS + float(z) * step
 			var x1 := x0 + step
 			var z1 := z0 + step
-			var p00 := Vector3(x0, _height_at(x0, z0, noise), z0)
-			var p10 := Vector3(x1, _height_at(x1, z0, noise), z0)
-			var p01 := Vector3(x0, _height_at(x0, z1, noise), z1)
-			var p11 := Vector3(x1, _height_at(x1, z1, noise), z1)
+			var p00 := Vector3(x0, _height_at(x0, z0, terrain_noise), z0)
+			var p10 := Vector3(x1, _height_at(x1, z0, terrain_noise), z0)
+			var p01 := Vector3(x0, _height_at(x0, z1, terrain_noise), z1)
+			var p11 := Vector3(x1, _height_at(x1, z1, terrain_noise), z1)
 			_add_triangle(surface, p00, p01, p10)
 			_add_triangle(surface, p10, p01, p11)
 	surface.generate_normals()
@@ -110,7 +111,7 @@ func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
 	mesh.radius = 1.0
 	mesh.height = 1.8
 	rock.mesh = mesh
-	rock.position = pos
+	rock.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise) + pos.y, pos.z)
 	rock.scale = scale_value
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.16, 0.18, 0.18)
@@ -125,7 +126,8 @@ func _add_tree(pos: Vector3) -> void:
 	trunk_mesh.bottom_radius = 0.38
 	trunk_mesh.height = 4.2
 	trunk.mesh = trunk_mesh
-	trunk.position = pos + Vector3(0, 2.1, 0)
+	var ground_y := _height_at(pos.x, pos.z, terrain_noise) + pos.y
+	trunk.position = Vector3(pos.x, ground_y + 2.1, pos.z)
 	var bark := StandardMaterial3D.new()
 	bark.albedo_color = Color(0.18, 0.095, 0.055)
 	trunk.material_override = bark
@@ -136,7 +138,7 @@ func _add_tree(pos: Vector3) -> void:
 	crown_mesh.radius = 2.0
 	crown_mesh.height = 2.3
 	crown.mesh = crown_mesh
-	crown.position = pos + Vector3(0, 4.3, 0)
+	crown.position = Vector3(pos.x, ground_y + 4.3, pos.z)
 	var leaves := StandardMaterial3D.new()
 	leaves.albedo_color = Color(0.045, 0.105, 0.055)
 	leaves.roughness = 1.0
