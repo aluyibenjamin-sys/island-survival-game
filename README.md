@@ -1,15 +1,20 @@
 # Island Survival
 
-A native 3D survival game prototype built with **Godot 4**. This repository is being repurposed from the old CapCut test project.
+A native 3D survival game built with **Godot 4** for Android and desktop testing.
 
-## Project direction
-A challenging single-player survival story on one persistent island, mixing open exploration with story regions. The target is atmospheric, grounded 3D visuals; optimization should preserve the art direction.
+## Game direction
+A challenging single-player survival story on one persistent island. Exploration is open, while story progression unlocks new regions. The player can revisit earlier areas and keep their shelter, resources and progress.
 
-## Planned foundation
-- Native Godot 4 project, not a website
-- Third-person exploration with a first-person toggle
-- Mobile-first controls and Android builds
-- Survival, hostile wildlife, crafting, shelter building and story progression
+## Core pillars
+- Third-person exploration with a first-person camera option
+- Mobile touch controls
+- Survival systems, hostile wildlife, crafting and shelter building
+- Story chapters woven into one connected island
 - Multiple local save slots and autosave checkpoints
+- Atmospheric, grounded visuals with performance settings for supported devices
 
-This is an early development project, not a finished game. Character models, rigs, animation sets, combat, inventory, save slots and Android export setup will be added and tested in stages.
+## Development status
+This repository currently contains an early playable-world blockout and basic player controller. The island geometry and vegetation are temporary prototypes, not final art. Rigged character models, animation, combat, inventory, crafting, save slots, audio and Android export testing are still to be built.
+
+## Engine
+Godot 4.x, using the Compatibility renderer as the initial mobile baseline.
