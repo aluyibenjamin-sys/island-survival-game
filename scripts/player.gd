@@ -5,8 +5,6 @@ extends CharacterBody3D
 var gravity := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
-var first_person := false
-var look_touch := -1
 var move_input := Vector2.ZERO
 
 func _ready() -> void:
@@ -48,6 +46,7 @@ func _make_camera() -> void:
 func _make_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+
 	var toggle := Button.new()
 	toggle.text = "1P / 3P"
 	toggle.position = Vector2(24, 24)
@@ -56,13 +55,32 @@ func _make_mobile_controls() -> void:
 	layer.add_child(toggle)
 
 	var hint := Label.new()
-	hint.text = "left side: move  •  right side: look"
+	hint.text = "drag right side to look"
 	hint.position = Vector2(24, 88)
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.8))
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	layer.add_child(hint)
 
+	_add_move_button(layer, "▲", Vector2(112, -166), Vector2.UP)
+	_add_move_button(layer, "▼", Vector2(112, -62), Vector2.DOWN)
+	_add_move_button(layer, "◀", Vector2(58, -114), Vector2.LEFT)
+	_add_move_button(layer, "▶", Vector2(166, -114), Vector2.RIGHT)
+
+func _add_move_button(layer: CanvasLayer, caption: String, offset: Vector2, direction: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size = Vector2(52, 52)
+	button.anchor_left = 0.0
+	button.anchor_top = 1.0
+	button.anchor_right = 0.0
+	button.anchor_bottom = 1.0
+	button.position = offset
+	button.modulate = Color(1, 1, 1, 0.78)
+	button.button_down.connect(func(): move_input = direction)
+	button.button_up.connect(func(): move_input = Vector2.ZERO)
+	layer.add_child(button)
+
 func _toggle_camera() -> void:
-	first_person = not first_person
+	var first_person := camera.position.z > 1.0
 	camera.position = Vector3(0, 0.12, 0.08) if first_person else Vector3(0, 1.0, 4.8)
 
 func _unhandled_input(event: InputEvent) -> void:
