@@ -7,5 +7,5 @@
 script = ExtResource("1_island")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 1.5, 7)
+position = Vector3(0, 7.0, 7)
 script = ExtResource("2_player")
