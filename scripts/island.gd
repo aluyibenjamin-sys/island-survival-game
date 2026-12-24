@@ -1,5 +1,8 @@
 extends Node3D
 
+const ISLAND_RADIUS := 34.0
+const TERRAIN_RESOLUTION := 72
+
 func _ready() -> void:
 	_build_world()
 
@@ -24,58 +27,82 @@ func _build_world() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	# Temporary terrain blockout: the final terrain will use authored meshes/materials.
-	var island := MeshInstance3D.new()
-	var island_mesh := SphereMesh.new()
-	island_mesh.radius = 24.0
-	island_mesh.height = 12.0
-	island.mesh = island_mesh
-	island.position.y = -5.0
-	var sand := StandardMaterial3D.new()
-	sand.albedo_color = Color(0.38, 0.30, 0.20)
-	sand.roughness = 1.0
-	island.material_override = sand
-	add_child(island)
+	_create_terrain()
 
 	var ocean := MeshInstance3D.new()
 	var ocean_mesh := PlaneMesh.new()
-	ocean_mesh.size = Vector2(220, 220)
+	ocean_mesh.size = Vector2(240, 240)
 	ocean.mesh = ocean_mesh
-	ocean.position.y = -1.1
+	ocean.position.y = -1.45
 	var water := StandardMaterial3D.new()
 	water.albedo_color = Color(0.018, 0.105, 0.14)
 	water.roughness = 0.2
 	ocean.material_override = water
 	add_child(ocean)
 
-	var hill := MeshInstance3D.new()
-	var hill_mesh := SphereMesh.new()
-	hill_mesh.radius = 16.0
-	hill_mesh.height = 13.0
-	hill.mesh = hill_mesh
-	hill.position = Vector3(0, 1.0, 0)
-	var grass := StandardMaterial3D.new()
-	grass.albedo_color = Color(0.075, 0.14, 0.075)
-	grass.roughness = 1.0
-	hill.material_override = grass
-	add_child(hill)
+	_add_rock(Vector3(-7, 0.4, -4), Vector3(2.2, 1.6, 1.7))
+	_add_rock(Vector3(8, 0.0, -8), Vector3(2.8, 1.1, 2.0))
+	_add_rock(Vector3(5, 0.4, 6), Vector3(1.7, 1.4, 1.6))
+	_add_tree(Vector3(-10, 0.2, 5))
+	_add_tree(Vector3(10, 0.0, 2))
+	_add_tree(Vector3(-4, 0.0, -11))
+	_add_tree(Vector3(12, 0.0, -12))
+	_add_tree(Vector3(-17, -0.4, -4))
+	_add_tree(Vector3(18, -0.4, 9))
+	_add_tree(Vector3(2, 0.0, -20))
 
-	var ground := StaticBody3D.new()
-	ground.position.y = -0.35
-	var ground_shape := CollisionShape3D.new()
-	var ground_box := BoxShape3D.new()
-	ground_box.size = Vector3(48, 1, 48)
-	ground_shape.shape = ground_box
-	ground.add_child(ground_shape)
-	add_child(ground)
+func _create_terrain() -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = 8241
+	noise.frequency = 0.055
+	noise.fractal_octaves = 4
+	noise.fractal_gain = 0.48
 
-	_add_rock(Vector3(-7, 1.0, -4), Vector3(2.2, 1.6, 1.7))
-	_add_rock(Vector3(8, 0.4, -8), Vector3(2.8, 1.1, 2.0))
-	_add_rock(Vector3(5, 0.8, 6), Vector3(1.7, 1.4, 1.6))
-	_add_tree(Vector3(-10, 1.0, 5))
-	_add_tree(Vector3(10, 1.0, 2))
-	_add_tree(Vector3(-4, 1.0, -11))
-	_add_tree(Vector3(12, 1.0, -12))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var step := (ISLAND_RADIUS * 2.0) / float(TERRAIN_RESOLUTION)
+	for z in range(TERRAIN_RESOLUTION):
+		for x in range(TERRAIN_RESOLUTION):
+			var x0 := -ISLAND_RADIUS + float(x) * step
+			var z0 := -ISLAND_RADIUS + float(z) * step
+			var x1 := x0 + step
+			var z1 := z0 + step
+			var p00 := Vector3(x0, _height_at(x0, z0, noise), z0)
+			var p10 := Vector3(x1, _height_at(x1, z0, noise), z0)
+			var p01 := Vector3(x0, _height_at(x0, z1, noise), z1)
+			var p11 := Vector3(x1, _height_at(x1, z1, noise), z1)
+			_add_triangle(surface, p00, p01, p10)
+			_add_triangle(surface, p10, p01, p11)
+	surface.generate_normals()
+	var terrain_mesh := surface.commit()
+
+	var terrain_material := StandardMaterial3D.new()
+	terrain_material.albedo_color = Color(0.105, 0.16, 0.085)
+	terrain_material.roughness = 1.0
+	terrain_mesh.surface_set_material(0, terrain_material)
+
+	var terrain := MeshInstance3D.new()
+	terrain.mesh = terrain_mesh
+	add_child(terrain)
+
+	var terrain_body := StaticBody3D.new()
+	var terrain_collision := CollisionShape3D.new()
+	terrain_collision.shape = terrain_mesh.create_trimesh_shape()
+	terrain_body.add_child(terrain_collision)
+	add_child(terrain_body)
+
+func _height_at(x: float, z: float, noise: FastNoiseLite) -> float:
+	var distance := Vector2(x, z).length()
+	var edge := clamp(1.0 - distance / ISLAND_RADIUS, 0.0, 1.0)
+	var broad_hill := pow(edge, 0.72) * 8.0 - 1.55
+	var detail := noise.get_noise_2d(x, z) * 1.05
+	var ridges := absf(noise.get_noise_2d(x * 1.8 + 120.0, z * 1.8)) * 0.45
+	return broad_hill + detail + ridges
+
+func _add_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	surface.add_vertex(a)
+	surface.add_vertex(b)
+	surface.add_vertex(c)
 
 func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
 	var rock := MeshInstance3D.new()
