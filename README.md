@@ -15,6 +15,7 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - Beach and inland resource pickups, including wood, stone and fiber gathering spots
 - Craftable campfires (4 wood + 3 stone) with animated flames and dynamic light
 - Campfire locations are stored in manual save slots and autosaves
+- Standing near a campfire restores health and stamina while hunger and thirst are above zero
 - Collected resource pickups are recorded in a separate local world-state file and stay collected across reloads on the same installation
 
 ## Next milestones
@@ -27,7 +28,7 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - Tune graphics and performance for supported Android devices
 
 ## Honest development status
-This is an early gameplay prototype, not a finished or polished game. The island trees, rocks and resource pickups are still temporary procedural blockout assets. The player uses a licensed rigged human model in CI-built Android packages; editor copies without the downloaded asset retain a capsule fallback. Manual save slots currently store player position, camera direction, survival stats and inventory. Collected beach pickups persist globally on the device, rather than being stored separately in each save slot. A 24 MB Android debug APK has been successfully exported by GitHub Actions. It has not yet been installed and tested on a physical Android device.
+This is an early gameplay prototype, not a finished or polished game. The island trees, rocks and resource pickups are still temporary procedural blockout assets. The player uses a licensed rigged human model in CI-built Android packages; editor copies without the downloaded asset retain a capsule fallback. Manual save slots currently store player position, camera direction, survival stats and inventory. Collected resource pickups persist globally on the device, rather than being stored separately in each save slot. A 26 MB Android debug APK has been successfully exported by GitHub Actions. It has not yet been installed and tested on a physical Android device.
 
 ## Engine
 Godot 4.3, GDScript, Compatibility renderer.
