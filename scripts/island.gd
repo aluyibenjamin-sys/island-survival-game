@@ -106,6 +106,19 @@ func _build_world() -> void:
 		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 		_add_pickup(resource_position, "coconuts", 1, "forest_coconuts_%02d" % index)
 
+	var player_target := get_node_or_null("Player") as Node3D
+	_add_wolf(Vector3(-16.0, 0.0, -13.0), player_target)
+	_add_wolf(Vector3(-19.0, 0.0, -10.0), player_target)
+	_add_wolf(Vector3(-13.0, 0.0, -17.0), player_target)
+
+func _add_wolf(pos: Vector3, target_node: Node3D) -> void:
+	var wolf_script = load("res://scripts/wolf_enemy.gd")
+	var wolf := CharacterBody3D.new()
+	wolf.set_script(wolf_script)
+	wolf.target = target_node
+	wolf.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
+	add_child(wolf)
+
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
 	terrain_noise.seed = 8241
