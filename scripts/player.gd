@@ -191,6 +191,8 @@ func _refresh_move_input() -> void:
 func _toggle_camera() -> void:
 	var first_person := camera.position.z > 1.0
 	camera.position = Vector3(0, 0.12, 0.08) if first_person else Vector3(0, 1.0, 4.8)
+	if character_model != null:
+		character_model.visible = not first_person
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
