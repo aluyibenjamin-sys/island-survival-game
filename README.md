@@ -18,6 +18,8 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - A three-wolf pack with patrol, chase, attack and death animations
 - Craftable spear (3 wood + 2 fiber), melee attacks and a matching spear-thrust animation
 - Defeated wolves drop meat that restores hunger
+- Buildable wooden lean-to shelter (8 wood + 5 fiber), saved per slot
+- Rest at a shelter to recover health and stamina and advance time to morning
 - Death state with save-slot recovery
 - Campfire locations are stored in manual save slots and autosaves
 - Standing near a campfire restores health and stamina while hunger and thirst are above zero
@@ -28,7 +30,7 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - Replace primitive vegetation and placeholder environment props with properly licensed environment assets
 - Expand the character animation set with combat, climbing, swimming and interaction clips
 - Add more wildlife and enemy types, stealth, ranged combat and gathering tools
-- Expand crafting into tools, shelter building and per-save-slot resource/world persistence
+- Expand crafting into more tools, upgrades and per-save-slot resource/world persistence
 - Expand the island with story locations, abandoned facilities and dangerous regions
 - Tune graphics and performance for supported Android devices
 
