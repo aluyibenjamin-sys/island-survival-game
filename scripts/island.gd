@@ -66,6 +66,9 @@ func _build_world() -> void:
 	_add_tree(Vector3(-17, -0.4, -4))
 	_add_tree(Vector3(18, -0.4, 9))
 	_add_tree(Vector3(2, 0.0, -20))
+	_add_pickup(Vector3(-1.5, 0.0, 5.0), "wood", 2)
+	_add_pickup(Vector3(1.0, 0.0, 3.0), "stone", 2)
+	_add_pickup(Vector3(2.8, 0.0, 6.0), "fiber", 3)
 	var forest_rng := RandomNumberGenerator.new()
 	forest_rng.seed = 481516
 	for index in range(24):
@@ -166,3 +169,37 @@ func _add_tree(pos: Vector3) -> void:
 	leaves.roughness = 1.0
 	crown.material_override = leaves
 	add_child(crown)
+
+func _add_pickup(pos: Vector3, kind: String, quantity: int) -> void:
+	var pickup := Area3D.new()
+	pickup.set_script(load("res://scripts/resource_pickup.gd"))
+	pickup.resource_type = kind
+	pickup.amount = quantity
+	pickup.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise) + 0.65, pos.z)
+	pickup.collision_layer = 2
+	pickup.collision_mask = 0
+	var shape_node := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.9
+	shape_node.shape = shape
+	pickup.add_child(shape_node)
+	var visual := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.48
+	mesh.height = 0.85
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.roughness = 0.72
+	match kind:
+		"wood":
+			material.albedo_color = Color(0.48, 0.23, 0.09)
+			visual.scale = Vector3(1.3, 0.55, 0.55)
+		"stone":
+			material.albedo_color = Color(0.34, 0.39, 0.4)
+			visual.scale = Vector3(0.9, 0.75, 0.9)
+		"fiber":
+			material.albedo_color = Color(0.28, 0.48, 0.19)
+			visual.scale = Vector3(0.55, 1.2, 0.55)
+	visual.material_override = material
+	pickup.add_child(visual)
+	add_child(pickup)
