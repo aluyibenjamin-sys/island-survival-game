@@ -95,6 +95,16 @@ func _build_world() -> void:
 		var radius := forest_rng.randf_range(12.0, 25.0)
 		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 		_add_pickup(resource_position, "fiber", 1, "forest_fiber_%02d" % index)
+	for index in range(6):
+		var angle := forest_rng.randf_range(0.0, TAU)
+		var radius := forest_rng.randf_range(13.0, 26.0)
+		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		_add_pickup(resource_position, "berries", 1, "forest_berries_%02d" % index)
+	for index in range(6):
+		var angle := forest_rng.randf_range(0.0, TAU)
+		var radius := forest_rng.randf_range(13.0, 26.0)
+		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		_add_pickup(resource_position, "coconuts", 1, "forest_coconuts_%02d" % index)
 
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
