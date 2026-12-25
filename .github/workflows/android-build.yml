@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths:
+      - "scripts/**"
+      - "scenes/**"
+      - "assets/**"
       - "**.gd"
       - "**.tscn"
       - "**.tres"
