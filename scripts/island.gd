@@ -79,6 +79,23 @@ func _build_world() -> void:
 		var tree_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 		_add_tree(tree_position)
 
+	# Extra gathering spots pull the player inland before the first craft.
+	for index in range(8):
+		var angle := forest_rng.randf_range(0.0, TAU)
+		var radius := forest_rng.randf_range(12.0, 25.0)
+		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		_add_pickup(resource_position, "wood", 1, "forest_wood_%02d" % index)
+	for index in range(8):
+		var angle := forest_rng.randf_range(0.0, TAU)
+		var radius := forest_rng.randf_range(12.0, 25.0)
+		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		_add_pickup(resource_position, "stone", 1, "forest_stone_%02d" % index)
+	for index in range(5):
+		var angle := forest_rng.randf_range(0.0, TAU)
+		var radius := forest_rng.randf_range(12.0, 25.0)
+		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		_add_pickup(resource_position, "fiber", 1, "forest_fiber_%02d" % index)
+
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
 	terrain_noise.seed = 8241
