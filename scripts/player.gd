@@ -15,12 +15,15 @@ var survival_clock := 0.0
 var hud_label: Label
 var inventory_label: Label
 var ray: RayCast3D
+var slot_selector: OptionButton
+var autosave_clock := 0.0
 
 func _ready() -> void:
 	_make_character()
 	_make_camera()
 	_make_mobile_controls()
 	_make_hud()
+	_load_from_path("user://autosave.cfg")
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -104,6 +107,7 @@ func _make_hud() -> void:
 	inventory_label.add_theme_font_size_override("font_size", 17)
 	inventory_label.add_theme_color_override("font_color", Color(0.88, 0.94, 0.9))
 	layer.add_child(inventory_label)
+	_make_save_controls(layer)
 	_update_hud()
 
 func _add_move_button(layer: CanvasLayer, caption: String, offset: Vector2, direction: Vector2) -> void:
@@ -161,6 +165,10 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	survival_clock += delta
+	autosave_clock += delta
+	if autosave_clock >= 60.0:
+		autosave_clock = 0.0
+		_save_to_path("user://autosave.cfg")
 	if survival_clock >= 1.0:
 		survival_clock = 0.0
 		hunger = maxf(0.0, hunger - 0.12)
@@ -188,3 +196,55 @@ func _update_hud() -> void:
 		return
 	hud_label.text = "HEALTH %d   FOOD %d   WATER %d" % [roundi(health), roundi(hunger), roundi(thirst)]
 	inventory_label.text = "WOOD %d   STONE %d   FIBER %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0)]
+
+func _make_save_controls(layer: CanvasLayer) -> void:
+	slot_selector = OptionButton.new()
+	slot_selector.anchor_left = 1.0
+	slot_selector.anchor_right = 1.0
+	slot_selector.position = Vector2(-174, 22)
+	slot_selector.size = Vector2(150, 42)
+	for slot in range(1, 4):
+		slot_selector.add_item("SAVE SLOT %d" % slot)
+	layer.add_child(slot_selector)
+	var save_button := Button.new()
+	save_button.text = "SAVE"
+	save_button.anchor_left = 1.0
+	save_button.anchor_right = 1.0
+	save_button.position = Vector2(-174, 70)
+	save_button.size = Vector2(70, 42)
+	save_button.pressed.connect(func(): _save_to_path("user://slot_%d.cfg" % (slot_selector.selected + 1)))
+	layer.add_child(save_button)
+	var load_button := Button.new()
+	load_button.text = "LOAD"
+	load_button.anchor_left = 1.0
+	load_button.anchor_right = 1.0
+	load_button.position = Vector2(-98, 70)
+	load_button.size = Vector2(74, 42)
+	load_button.pressed.connect(func(): _load_from_path("user://slot_%d.cfg" % (slot_selector.selected + 1)))
+	layer.add_child(load_button)
+
+func _save_to_path(path: String) -> void:
+	var data := ConfigFile.new()
+	data.set_value("player", "position", global_position)
+	data.set_value("player", "camera_yaw", camera_pivot.rotation.y)
+	data.set_value("player", "camera_pitch", camera.rotation.x)
+	data.set_value("player", "health", health)
+	data.set_value("player", "hunger", hunger)
+	data.set_value("player", "thirst", thirst)
+	data.set_value("player", "stamina", stamina)
+	data.set_value("player", "inventory", inventory)
+	data.save(path)
+
+func _load_from_path(path: String) -> void:
+	var data := ConfigFile.new()
+	if data.load(path) != OK:
+		return
+	global_position = data.get_value("player", "position", global_position)
+	camera_pivot.rotation.y = data.get_value("player", "camera_yaw", 0.0)
+	camera.rotation.x = data.get_value("player", "camera_pitch", 0.0)
+	health = data.get_value("player", "health", 100.0)
+	hunger = data.get_value("player", "hunger", 100.0)
+	thirst = data.get_value("player", "thirst", 100.0)
+	stamina = data.get_value("player", "stamina", 100.0)
+	inventory = data.get_value("player", "inventory", inventory)
+	_update_hud()
