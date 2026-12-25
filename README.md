@@ -1,20 +1,27 @@
 # Island Survival
 
-A native 3D survival game built with **Godot 4** for Android and desktop testing.
+A native 3D survival game prototype built with **Godot 4**.
 
 ## Game direction
-A challenging single-player survival story on one persistent island. Exploration is open, while story progression unlocks new regions. The player can revisit earlier areas and keep their shelter, resources and progress.
+A challenging single-player survival story on one persistent island. Exploration is open, while story progression unlocks new regions. Players can revisit earlier areas and keep their shelter, resources and progress.
 
-## Core pillars
-- Third-person exploration with a first-person camera option
-- Mobile touch controls
-- Survival systems, hostile wildlife, crafting and shelter building
-- Story chapters woven into one connected island
+## Current prototype
+- Procedurally generated island terrain with collision
+- Ocean plane, atmospheric fog and directional sunlight
+- A slow day/night lighting cycle
+- Procedurally scattered low-poly trees and rocks
+- Basic player controller with first-person / third-person camera toggle
+- Touch movement buttons and touch-drag camera look
+- Godot Compatibility renderer as the initial mobile rendering baseline
+
+## Planned systems
+- Proper rigged human character and animation set
+- Wildlife, threats, combat and stealth
+- Health, hunger, thirst and stamina
+- Resource gathering, inventory, crafting and shelter building
+- Story regions and persistent progression
 - Multiple local save slots and autosave checkpoints
-- Atmospheric, grounded visuals with performance settings for supported devices
+- Android APK build and on-device performance testing
 
 ## Development status
-This repository currently contains an early playable-world blockout and basic player controller. The island geometry and vegetation are temporary prototypes, not final art. Rigged character models, animation, combat, inventory, crafting, save slots, audio and Android export testing are still to be built.
-
-## Engine
-Godot 4.x, using the Compatibility renderer as the initial mobile baseline.
+This is an early prototype, not a finished or polished game. Current trees, rocks and the player capsule are temporary blockout assets. The next milestones are validating the project in Godot, replacing placeholders with proper character/environment assets, then adding the first survival loop and Android test builds.
