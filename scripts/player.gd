@@ -11,7 +11,7 @@ var health := 100.0
 var hunger := 100.0
 var thirst := 100.0
 var stamina := 100.0
-var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0}
+var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0, "spears": 0}
 var survival_clock := 0.0
 var sprinting := false
 var hud_label: Label
@@ -24,6 +24,7 @@ var campfire_nodes: Array[Node3D] = []
 var character_model: Node3D
 var character_animation: AnimationPlayer
 var active_animation := ""
+var attack_cooldown := 0.0
 var death_label: Label
 
 func _ready() -> void:
@@ -87,8 +88,8 @@ func _make_camera() -> void:
 	ray.target_position = Vector3(0, 0, -4.0)
 	ray.enabled = true
 	ray.collide_with_areas = true
-	ray.collide_with_bodies = false
-	ray.collision_mask = 2
+	ray.collide_with_bodies = true
+	ray.collision_mask = 6
 	camera.add_child(ray)
 
 func _make_mobile_controls() -> void:
@@ -134,6 +135,28 @@ func _make_mobile_controls() -> void:
 	craft_button.size = Vector2(132, 58)
 	craft_button.pressed.connect(_craft_campfire)
 	layer.add_child(craft_button)
+
+	var spear_button := Button.new()
+	spear_button.text = "CRAFT SPEAR"
+	spear_button.anchor_left = 1.0
+	spear_button.anchor_top = 1.0
+	spear_button.anchor_right = 1.0
+	spear_button.anchor_bottom = 1.0
+	spear_button.position = Vector2(-156, -314)
+	spear_button.size = Vector2(132, 58)
+	spear_button.pressed.connect(_craft_spear)
+	layer.add_child(spear_button)
+
+	var attack_button := Button.new()
+	attack_button.text = "ATTACK"
+	attack_button.anchor_left = 1.0
+	attack_button.anchor_top = 1.0
+	attack_button.anchor_right = 1.0
+	attack_button.anchor_bottom = 1.0
+	attack_button.position = Vector2(-156, -384)
+	attack_button.size = Vector2(132, 58)
+	attack_button.pressed.connect(_try_attack)
+	layer.add_child(attack_button)
 
 	var sprint_button := Button.new()
 	sprint_button.text = "SPRINT"
@@ -265,6 +288,7 @@ func _process(delta: float) -> void:
 	if health <= 0.0:
 		death_label.visible = true
 		return
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	survival_clock += delta
 	autosave_clock += delta
 	if autosave_clock >= 60.0:
@@ -280,6 +304,18 @@ func _process(delta: float) -> void:
 			health = minf(100.0, health + 1.0)
 			stamina = minf(100.0, stamina + 8.0)
 		_update_hud()
+
+func _craft_spear() -> void:
+	if inventory.get("spears", 0) > 0:
+		hud_label.text = "YOU ALREADY HAVE A SPEAR"
+		return
+	if inventory.get("wood", 0) < 3 or inventory.get("fiber", 0) < 2:
+		hud_label.text = "NEED 3 WOOD + 2 FIBER"
+		return
+	inventory["wood"] -= 3
+	inventory["fiber"] -= 2
+	inventory["spears"] = 1
+	_update_hud()
 
 func _craft_campfire() -> void:
 	if inventory.get("wood", 0) < 4 or inventory.get("stone", 0) < 3:
@@ -316,12 +352,32 @@ func _is_near_campfire() -> bool:
 			return true
 	return false
 
+func _try_attack() -> void:
+	if inventory.get("spears", 0) <= 0:
+		hud_label.text = "CRAFT A SPEAR FIRST"
+		return
+	if attack_cooldown > 0.0:
+		return
+	attack_cooldown = 0.55
+	ray.force_raycast_update()
+	if ray.is_colliding():
+		var target_node := ray.get_collider()
+		if target_node != null and target_node.has_method("take_damage"):
+			target_node.take_damage(34.0)
+			hud_label.text = "WOLF HIT"
+
 func _try_interact() -> void:
 	ray.force_raycast_update()
 	if ray.is_colliding():
 		var target := ray.get_collider()
 		if target != null and target.has_method("collect"):
 			target.collect(self)
+
+func take_damage(amount: float) -> void:
+	if health <= 0.0:
+		return
+	health = maxf(0.0, health - amount)
+	_update_hud()
 
 func add_resource(resource_type: String, amount: int) -> void:
 	if not inventory.has(resource_type):
@@ -338,7 +394,7 @@ func _update_hud() -> void:
 		return
 	var warmth_status := "   WARM" if _is_near_campfire() else ""
 	hud_label.text = "HEALTH %d   FOOD %d   WATER %d%s" % [roundi(health), roundi(hunger), roundi(thirst), warmth_status]
-	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d   COCONUTS %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0)]
+	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d   COCONUTS %d   SPEAR %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0), inventory.get("spears", 0)]
 
 func _make_save_controls(layer: CanvasLayer) -> void:
 	slot_selector = OptionButton.new()
