@@ -4,7 +4,7 @@ func _initialize() -> void:
 	call_deferred("_run_shelter_test")
 
 func _run_shelter_test() -> void:
-	var scene := load("res://scenes/main.tscn").instantiate()
+	var scene: Node = load("res://scenes/main.tscn").instantiate() as Node
 	root.add_child(scene)
 	await process_frame
 	var player: Variant = scene.get_node("Player")
