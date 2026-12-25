@@ -10,7 +10,7 @@ var health := 100.0
 var hunger := 100.0
 var thirst := 100.0
 var stamina := 100.0
-var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0}
+var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0}
 var survival_clock := 0.0
 var hud_label: Label
 var inventory_label: Label
@@ -191,13 +191,17 @@ func add_resource(resource_type: String, amount: int) -> void:
 	if not inventory.has(resource_type):
 		inventory[resource_type] = 0
 	inventory[resource_type] += amount
+	if resource_type == "berries":
+		hunger = minf(100.0, hunger + 22.0 * amount)
+	elif resource_type == "coconuts":
+		thirst = minf(100.0, thirst + 25.0 * amount)
 	_update_hud()
 
 func _update_hud() -> void:
 	if hud_label == null:
 		return
 	hud_label.text = "HEALTH %d   FOOD %d   WATER %d" % [roundi(health), roundi(hunger), roundi(thirst)]
-	inventory_label.text = "WOOD %d   STONE %d   FIBER %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0)]
+	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d   COCONUTS %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0)]
 
 func _make_save_controls(layer: CanvasLayer) -> void:
 	slot_selector = OptionButton.new()
