@@ -3,13 +3,28 @@ extends Node3D
 const ISLAND_RADIUS := 34.0
 const TERRAIN_RESOLUTION := 72
 var terrain_noise: FastNoiseLite
+var sun: DirectionalLight3D
+var world_environment: Environment
+@export var day_cycle_seconds := 720.0
+var day_phase := 0.22
 
 func _ready() -> void:
 	_build_world()
 
+func _process(delta: float) -> void:
+	day_phase = fposmod(day_phase + delta / day_cycle_seconds, 1.0)
+	var sun_angle := day_phase * TAU
+	var daylight := sin(sun_angle)
+	sun.rotation_degrees = Vector3(-daylight * 58.0, -28.0, 0.0)
+	sun.light_energy = clampf(0.12 + maxf(daylight, 0.0) * 1.05, 0.08, 1.17)
+	var night_color := Color(0.045, 0.075, 0.13)
+	var day_color := Color(0.48, 0.56, 0.58)
+	world_environment.ambient_light_color = night_color.lerp(day_color, clampf(daylight * 0.85 + 0.2, 0.0, 1.0))
+
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
+	world_environment = environment
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -22,7 +37,7 @@ func _build_world() -> void:
 	world_env.environment = environment
 	add_child(world_env)
 
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -28, 0)
 	sun.light_energy = 1.05
 	sun.shadow_enabled = true
@@ -51,6 +66,13 @@ func _build_world() -> void:
 	_add_tree(Vector3(-17, -0.4, -4))
 	_add_tree(Vector3(18, -0.4, 9))
 	_add_tree(Vector3(2, 0.0, -20))
+	var forest_rng := RandomNumberGenerator.new()
+	forest_rng.seed = 481516
+	for index in range(24):
+		var angle := forest_rng.randf_range(0.0, TAU)
+		var radius := forest_rng.randf_range(11.0, 27.0)
+		var tree_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		_add_tree(tree_position)
 
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
