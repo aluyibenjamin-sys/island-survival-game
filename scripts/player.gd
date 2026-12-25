@@ -232,7 +232,7 @@ func _craft_campfire() -> void:
 	forward.y = 0.0
 	forward = forward.normalized()
 	var place_position := global_position + forward * 2.4
-	place_position.y = global_position.y - 1.15
+	place_position.y = global_position.y - 0.05
 	campfire_positions.append(place_position)
 	_spawn_campfire(place_position)
 	_update_hud()
