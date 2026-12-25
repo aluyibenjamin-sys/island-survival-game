@@ -77,24 +77,14 @@ jobs:
             --output assets/characters/survivor.glb
           test -s assets/characters/survivor.glb
 
-      - name: Probe free animated wolf asset
-        continue-on-error: true
+      - name: Download animated wolf enemy
         run: |
-          mkdir -p /tmp/wolf-probe
-          curl --fail --location --max-time 90 \
+          mkdir -p assets/creatures
+          curl --fail --location --retry 3 --retry-delay 2 \
             https://mint.gg/api/moving-packs/free/wolf \
-            --output /tmp/wolf-probe/wolf-download
-          file /tmp/wolf-probe/wolf-download || true
-          ls -lh /tmp/wolf-probe/wolf-download || true
-
-      - name: Upload wolf asset probe
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wolf-asset-probe
-          path: /tmp/wolf-probe/wolf-download
-          if-no-files-found: ignore
-          retention-days: 1
+            --output assets/creatures/wolf.glb
+          file assets/creatures/wolf.glb
+          test -s assets/creatures/wolf.glb
 
       - name: Import and validate project
         run: |
