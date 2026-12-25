@@ -7,6 +7,7 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - Ocean, atmospheric fog, sunlight and a slow day/night cycle
 - Procedurally scattered trees and rocks
 - Third-person camera with first-person toggle
+- Rigged human survivor model with idle, walk and run animation clips (downloaded during Android CI builds)
 - Mobile touch movement, look, sprint and pickup controls
 - Health, hunger, thirst and stamina values
 - Collectible wood, stone, fiber, berries and coconuts
@@ -18,15 +19,18 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 
 ## Next milestones
 - Install and test the exported Android APK on a real device
-- Replace the temporary capsule player and primitive vegetation with properly licensed character/environment assets
-- Add proper character rigging and animation
+- Replace primitive vegetation and placeholder environment props with properly licensed environment assets
+- Expand the character animation set with combat, climbing, swimming and interaction clips
 - Add wildlife, threats, combat, stealth and gathering tools
 - Expand crafting into tools, shelter building and per-save-slot resource/world persistence
 - Expand the island with story locations, abandoned facilities and dangerous regions
 - Tune graphics and performance for supported Android devices
 
 ## Honest development status
-This is an early gameplay prototype, not a finished or polished game. The player capsule, trees, rocks and resource pickups are temporary procedural blockout assets. Manual save slots currently store player position, camera direction, survival stats and inventory. Collected beach pickups persist globally on the device, rather than being stored separately in each save slot. A 24 MB Android debug APK has been successfully exported by GitHub Actions. It has not yet been installed and tested on a physical Android device.
+This is an early gameplay prototype, not a finished or polished game. The island trees, rocks and resource pickups are still temporary procedural blockout assets. The player uses a licensed rigged human model in CI-built Android packages; editor copies without the downloaded asset retain a capsule fallback. Manual save slots currently store player position, camera direction, survival stats and inventory. Collected beach pickups persist globally on the device, rather than being stored separately in each save slot. A 24 MB Android debug APK has been successfully exported by GitHub Actions. It has not yet been installed and tested on a physical Android device.
 
 ## Engine
 Godot 4.3, GDScript, Compatibility renderer.
+
+## Asset credits
+- "Base Bodies" (Average Man) by vinish.dev, https://vinish.dev/free-3d-models/, licensed under CC BY 4.0. The Android build workflow downloads the GLB into `assets/characters/survivor.glb` before importing the project.
