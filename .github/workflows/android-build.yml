@@ -69,6 +69,14 @@ jobs:
           EOF
           "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --version
 
+      - name: Download rigged survivor character
+        run: |
+          mkdir -p assets/characters
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://characters.vinish.dev/h1-base-bodies/man-average.glb \
+            --output assets/characters/survivor.glb
+          test -s assets/characters/survivor.glb
+
       - name: Import and validate project
         run: |
           "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --editor --path . --quit
