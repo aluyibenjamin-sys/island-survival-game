@@ -66,11 +66,11 @@ func _build_world() -> void:
 	_add_tree(Vector3(-17, -0.4, -4))
 	_add_tree(Vector3(18, -0.4, 9))
 	_add_tree(Vector3(2, 0.0, -20))
-	_add_pickup(Vector3(-1.5, 0.0, 5.0), "wood", 2)
-	_add_pickup(Vector3(1.0, 0.0, 3.0), "stone", 2)
-	_add_pickup(Vector3(2.8, 0.0, 6.0), "fiber", 3)
-	_add_pickup(Vector3(-3.0, 0.0, 1.0), "berries", 1)
-	_add_pickup(Vector3(3.8, 0.0, 2.0), "coconuts", 1)
+	_add_pickup(Vector3(-1.5, 0.0, 5.0), "wood", 2, "beach_wood")
+	_add_pickup(Vector3(1.0, 0.0, 3.0), "stone", 2, "beach_stone")
+	_add_pickup(Vector3(2.8, 0.0, 6.0), "fiber", 3, "beach_fiber")
+	_add_pickup(Vector3(-3.0, 0.0, 1.0), "berries", 1, "beach_berries")
+	_add_pickup(Vector3(3.8, 0.0, 2.0), "coconuts", 1, "beach_coconuts")
 	var forest_rng := RandomNumberGenerator.new()
 	forest_rng.seed = 481516
 	for index in range(24):
