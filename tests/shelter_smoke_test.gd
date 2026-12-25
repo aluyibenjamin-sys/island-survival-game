@@ -7,8 +7,8 @@ func _run_shelter_test() -> void:
 	var scene := load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	var player := scene.get_node("Player")
-	var island := scene
+	var player: Variant = scene.get_node("Player")
+	var island: Variant = scene
 	player.inventory["wood"] = 8
 	player.inventory["fiber"] = 5
 	player._craft_shelter()
