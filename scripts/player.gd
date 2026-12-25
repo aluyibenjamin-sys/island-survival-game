@@ -21,6 +21,8 @@ var slot_selector: OptionButton
 var autosave_clock := 0.0
 var campfire_positions: Array[Vector3] = []
 var campfire_nodes: Array[Node3D] = []
+var shelter_positions: Array[Vector3] = []
+var shelter_nodes: Array[Node3D] = []
 var character_model: Node3D
 var character_animation: AnimationPlayer
 var active_animation := ""
@@ -202,6 +204,28 @@ func _make_mobile_controls() -> void:
 	attack_button.pressed.connect(_try_attack)
 	layer.add_child(attack_button)
 
+	var shelter_button := Button.new()
+	shelter_button.text = "BUILD SHELTER"
+	shelter_button.anchor_left = 1.0
+	shelter_button.anchor_top = 1.0
+	shelter_button.anchor_right = 1.0
+	shelter_button.anchor_bottom = 1.0
+	shelter_button.position = Vector2(-156, -454)
+	shelter_button.size = Vector2(132, 58)
+	shelter_button.pressed.connect(_craft_shelter)
+	layer.add_child(shelter_button)
+
+	var rest_button := Button.new()
+	rest_button.text = "REST"
+	rest_button.anchor_left = 1.0
+	rest_button.anchor_top = 1.0
+	rest_button.anchor_right = 1.0
+	rest_button.anchor_bottom = 1.0
+	rest_button.position = Vector2(-156, -524)
+	rest_button.size = Vector2(132, 58)
+	rest_button.pressed.connect(_rest_at_shelter)
+	layer.add_child(rest_button)
+
 	var sprint_button := Button.new()
 	sprint_button.text = "SPRINT"
 	sprint_button.anchor_left = 1.0
@@ -378,6 +402,63 @@ func _craft_campfire() -> void:
 	_spawn_campfire(place_position)
 	_update_hud()
 
+func _craft_shelter() -> void:
+	if inventory.get("wood", 0) < 8 or inventory.get("fiber", 0) < 5:
+		hud_label.text = "SHELTER NEEDS 8 WOOD + 5 FIBER"
+		return
+	var forward := -camera_pivot.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var place_position := global_position + forward * 3.2
+	place_position.y = global_position.y - 0.05
+	for existing in shelter_positions:
+		if existing.distance_to(place_position) < 8.0:
+			hud_label.text = "TOO CLOSE TO ANOTHER SHELTER"
+			return
+	inventory["wood"] -= 8
+	inventory["fiber"] -= 5
+	shelter_positions.append(place_position)
+	_spawn_shelter(place_position)
+	hud_label.text = "LEAN-TO BUILT — REST INSIDE TO RECOVER"
+	_update_hud()
+
+func _spawn_shelter(place_position: Vector3) -> void:
+	var shelter_script = load("res://scripts/shelter.gd")
+	var shelter := Node3D.new()
+	shelter.set_script(shelter_script)
+	shelter.position = place_position
+	get_parent().add_child(shelter)
+	shelter_nodes.append(shelter)
+
+func _clear_shelters() -> void:
+	for shelter in shelter_nodes:
+		if is_instance_valid(shelter):
+			shelter.queue_free()
+	shelter_nodes.clear()
+
+func _is_near_shelter() -> bool:
+	for shelter in shelter_nodes:
+		if is_instance_valid(shelter) and global_position.distance_to(shelter.global_position) <= 5.0:
+			return true
+	return false
+
+func _rest_at_shelter() -> void:
+	if not _is_near_shelter():
+		hud_label.text = "BUILD A SHELTER AND STAND NEAR IT TO REST"
+		return
+	if hunger < 8.0 or thirst < 12.0:
+		hud_label.text = "TOO HUNGRY OR THIRSTY TO REST — EAT AND DRINK FIRST"
+		return
+	health = minf(100.0, health + 35.0)
+	stamina = 100.0
+	hunger = maxf(0.0, hunger - 8.0)
+	thirst = maxf(0.0, thirst - 12.0)
+	var island := get_parent()
+	if island != null and island.has_method("advance_to_morning"):
+		island.advance_to_morning()
+	hud_label.text = "YOU RESTED — HEALTH AND STAMINA RESTORED"
+	_update_hud()
+
 func _spawn_campfire(place_position: Vector3) -> void:
 	var fire_script = load("res://scripts/campfire.gd")
 	var fire := Node3D.new()
@@ -442,7 +523,7 @@ func add_resource(resource_type: String, amount: int) -> void:
 func _update_hud() -> void:
 	if hud_label == null:
 		return
-	var warmth_status := "   WARM" if _is_near_campfire() else ""
+	var warmth_status := "   WARM" if _is_near_campfire() else ("   SHELTER" if _is_near_shelter() else "")
 	hud_label.text = "HEALTH %d   FOOD %d   WATER %d%s" % [roundi(health), roundi(hunger), roundi(thirst), warmth_status]
 	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d\\nCOCONUTS %d   MEAT %d   SPEAR %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0), inventory.get("meat", 0), inventory.get("spears", 0)]
 
@@ -486,6 +567,7 @@ func _save_to_path(path: String) -> void:
 	data.set_value("player", "stamina", stamina)
 	data.set_value("player", "inventory", inventory)
 	data.set_value("world", "campfires", campfire_positions)
+	data.set_value("world", "shelters", shelter_positions)
 	data.save(path)
 
 func _load_from_path(path: String) -> void:
@@ -506,4 +588,9 @@ func _load_from_path(path: String) -> void:
 	for fire_position in data.get_value("world", "campfires", []):
 		campfire_positions.append(fire_position)
 		_spawn_campfire(fire_position)
+	_clear_shelters()
+	shelter_positions.clear()
+	for shelter_position in data.get_value("world", "shelters", []):
+		shelter_positions.append(shelter_position)
+		_spawn_shelter(shelter_position)
 	_update_hud()
