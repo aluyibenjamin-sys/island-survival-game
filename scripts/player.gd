@@ -46,6 +46,9 @@ func _make_character() -> void:
 			character_model.rotation.y = PI
 			add_child(character_model)
 			character_animation = character_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			assert(character_animation != null, "Survivor GLB did not import an AnimationPlayer")
+			for clip_name in ["Idle", "Walk", "Run"]:
+				assert(character_animation.has_animation(clip_name), "Survivor animation missing: " + clip_name)
 			_play_character_animation("Idle")
 	if character_model == null:
 		# Keep the prototype playable in editor copies where the optional model is absent.
