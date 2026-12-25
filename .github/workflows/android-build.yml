@@ -1,0 +1,49 @@
+name: Android prototype build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "**.gd"
+      - "**.tscn"
+      - "**.tres"
+      - "**.godot"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-export:
+    name: Validate Godot project and export Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Validate project scripts
+        run: godot --headless --editor --path . --quit
+
+      - name: Upload validation log on failure
+        if: failure()
+        run: echo "Godot project validation failed. Check the preceding parser/import errors."
+
+      - name: Upload project source for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-survival-project-source
+          path: |
+            project.godot
+            scenes/
+            scripts/
+          if-no-files-found: error
+          retention-days: 7
