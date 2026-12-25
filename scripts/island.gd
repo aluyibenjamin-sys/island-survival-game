@@ -69,6 +69,8 @@ func _build_world() -> void:
 	_add_pickup(Vector3(-1.5, 0.0, 5.0), "wood", 2)
 	_add_pickup(Vector3(1.0, 0.0, 3.0), "stone", 2)
 	_add_pickup(Vector3(2.8, 0.0, 6.0), "fiber", 3)
+	_add_pickup(Vector3(-3.0, 0.0, 1.0), "berries", 1)
+	_add_pickup(Vector3(3.8, 0.0, 2.0), "coconuts", 1)
 	var forest_rng := RandomNumberGenerator.new()
 	forest_rng.seed = 481516
 	for index in range(24):
@@ -200,6 +202,12 @@ func _add_pickup(pos: Vector3, kind: String, quantity: int) -> void:
 		"fiber":
 			material.albedo_color = Color(0.28, 0.48, 0.19)
 			visual.scale = Vector3(0.55, 1.2, 0.55)
+		"berries":
+			material.albedo_color = Color(0.68, 0.055, 0.075)
+			visual.scale = Vector3(0.72, 0.72, 0.72)
+		"coconuts":
+			material.albedo_color = Color(0.43, 0.25, 0.12)
+			visual.scale = Vector3(0.82, 0.7, 0.82)
 	visual.material_override = material
 	pickup.add_child(visual)
 	add_child(pickup)
