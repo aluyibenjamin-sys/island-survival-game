@@ -252,6 +252,9 @@ func _process(delta: float) -> void:
 		thirst = maxf(0.0, thirst - 0.2)
 		if hunger <= 0.0 or thirst <= 0.0:
 			health = maxf(0.0, health - 0.8)
+		elif _is_near_campfire():
+			health = minf(100.0, health + 1.0)
+			stamina = minf(100.0, stamina + 8.0)
 		_update_hud()
 
 func _craft_campfire() -> void:
@@ -283,6 +286,12 @@ func _clear_campfires() -> void:
 			fire.queue_free()
 	campfire_nodes.clear()
 
+func _is_near_campfire() -> bool:
+	for fire in campfire_nodes:
+		if is_instance_valid(fire) and global_position.distance_to(fire.global_position) <= 5.5:
+			return true
+	return false
+
 func _try_interact() -> void:
 	ray.force_raycast_update()
 	if ray.is_colliding():
@@ -303,7 +312,8 @@ func add_resource(resource_type: String, amount: int) -> void:
 func _update_hud() -> void:
 	if hud_label == null:
 		return
-	hud_label.text = "HEALTH %d   FOOD %d   WATER %d" % [roundi(health), roundi(hunger), roundi(thirst)]
+	var warmth_status := "   WARM" if _is_near_campfire() else ""
+	hud_label.text = "HEALTH %d   FOOD %d   WATER %d%s" % [roundi(health), roundi(hunger), roundi(thirst), warmth_status]
 	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d   COCONUTS %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0)]
 
 func _make_save_controls(layer: CanvasLayer) -> void:
