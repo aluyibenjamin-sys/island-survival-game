@@ -115,7 +115,7 @@ func _add_wolf(pos: Vector3, target_node: Node3D) -> void:
 	var wolf_script = load("res://scripts/wolf_enemy.gd")
 	var wolf := CharacterBody3D.new()
 	wolf.set_script(wolf_script)
-	wolf.target = target_node
+	wolf.set("target", target_node)
 	wolf.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
 	add_child(wolf)
 
