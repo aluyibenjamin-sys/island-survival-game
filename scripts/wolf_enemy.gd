@@ -26,7 +26,9 @@ func _ready() -> void:
 	if ResourceLoader.exists(model_path):
 		var model_scene := load(model_path) as PackedScene
 		if model_scene != null:
-			var visual := model_scene.instantiate()
+			var visual := model_scene.instantiate() as Node3D
+			if visual == null:
+				return
 			visual.name = "WolfVisual"
 			visual.scale = Vector3.ONE * 0.82
 			visual.rotation.y = PI
