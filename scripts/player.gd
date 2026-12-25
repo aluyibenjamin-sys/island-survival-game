@@ -6,6 +6,7 @@ var gravity := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
 var move_input := Vector2.ZERO
+var held_directions: Dictionary = {}
 var health := 100.0
 var hunger := 100.0
 var thirst := 100.0
@@ -135,12 +136,21 @@ func _add_move_button(layer: CanvasLayer, caption: String, offset: Vector2, dire
 	button.anchor_bottom = 1.0
 	button.position = offset
 	button.modulate = Color(1, 1, 1, 0.78)
-	button.button_down.connect(func(): move_input = direction)
+	button.button_down.connect(func():
+		held_directions[caption] = direction
+		_refresh_move_input()
+	)
 	button.button_up.connect(func():
-		if move_input == direction:
-			move_input = Vector2.ZERO
+		held_directions.erase(caption)
+		_refresh_move_input()
 	)
 	layer.add_child(button)
+
+func _refresh_move_input() -> void:
+	move_input = Vector2.ZERO
+	for direction in held_directions.values():
+		move_input += direction
+	move_input = move_input.limit_length(1.0)
 
 func _toggle_camera() -> void:
 	var first_person := camera.position.z > 1.0
