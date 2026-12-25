@@ -1,4 +1,4 @@
-name: Godot project validation
+name: Android APK build
 
 on:
   workflow_dispatch:
@@ -8,7 +8,6 @@ on:
       - "**.gd"
       - "**.tscn"
       - "**.tres"
-      - "**.godot"
       - "project.godot"
       - "export_presets.cfg"
       - ".github/workflows/android-build.yml"
@@ -17,33 +16,38 @@ permissions:
   contents: read
 
 jobs:
-  validate-and-export:
-    name: Parse-check Godot project
+  android:
+    name: Export Android debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Install Godot
-        uses: chickensoft-games/setup-godot@v2
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
-          version: 4.3.0
-          use-dotnet: false
+          distribution: temurin
+          java-version: "17"
 
-      - name: Validate project scripts
-        run: godot --headless --editor --path . --quit
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Upload validation log on failure
-        if: failure()
-        run: echo "Godot project validation failed. Check the preceding parser/import errors."
+      - name: Install Godot Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
-      - name: Upload project source for inspection
+      - name: Export Android APK
+        uses: firebelley/godot-export@v8.0.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: .
+          presets_to_export: Android
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: island-survival-project-source
-          path: |
-            project.godot
-            scenes/
-            scripts/
+          name: Island-Survival-Android-APK
+          path: build/IslandSurvival-debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
