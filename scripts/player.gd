@@ -21,6 +21,9 @@ var slot_selector: OptionButton
 var autosave_clock := 0.0
 var campfire_positions: Array[Vector3] = []
 var campfire_nodes: Array[Node3D] = []
+var character_model: Node3D
+var character_animation: AnimationPlayer
+var active_animation := ""
 
 func _ready() -> void:
 	_make_character()
@@ -32,16 +35,28 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _make_character() -> void:
-	var body_mesh := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.38
-	capsule.height = 1.8
-	body_mesh.mesh = capsule
-	body_mesh.position.y = 0.9
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.19, 0.24, 0.27)
-	body_mesh.material_override = material
-	add_child(body_mesh)
+	var model_path := "res://assets/characters/survivor.glb"
+	if ResourceLoader.exists(model_path):
+		var model_scene := load(model_path) as PackedScene
+		if model_scene != null:
+			character_model = model_scene.instantiate()
+			character_model.name = "SurvivorCharacter"
+			character_model.rotation.y = PI
+			add_child(character_model)
+			character_animation = character_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			_play_character_animation("Idle")
+	if character_model == null:
+		# Keep the prototype playable in editor copies where the optional model is absent.
+		var body_mesh := MeshInstance3D.new()
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.38
+		capsule.height = 1.8
+		body_mesh.mesh = capsule
+		body_mesh.position.y = 0.9
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.19, 0.24, 0.27)
+		body_mesh.material_override = material
+		add_child(body_mesh)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -50,6 +65,14 @@ func _make_character() -> void:
 	collision.shape = shape
 	collision.position.y = 0.9
 	add_child(collision)
+
+func _play_character_animation(animation_name: String) -> void:
+	if character_animation == null or not character_animation.has_animation(animation_name):
+		return
+	if active_animation == animation_name:
+		return
+	character_animation.play(animation_name)
+	active_animation = animation_name
 
 func _make_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -207,6 +230,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0
 	move_and_slide()
+	if character_model != null:
+		if direction.length() > 0.1:
+			character_model.rotation.y = atan2(direction.x, direction.z)
+		if Vector2(velocity.x, velocity.z).length() > 0.25:
+			_play_character_animation("Run" if sprint_active else "Walk")
+		else:
+			_play_character_animation("Idle")
 
 func _process(delta: float) -> void:
 	survival_clock += delta
