@@ -12,6 +12,7 @@ var thirst := 100.0
 var stamina := 100.0
 var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0}
 var survival_clock := 0.0
+var sprinting := false
 var hud_label: Label
 var inventory_label: Label
 var ray: RayCast3D
@@ -96,6 +97,18 @@ func _make_mobile_controls() -> void:
 	interact_button.pressed.connect(_try_interact)
 	layer.add_child(interact_button)
 
+	var sprint_button := Button.new()
+	sprint_button.text = "SPRINT"
+	sprint_button.anchor_left = 1.0
+	sprint_button.anchor_top = 1.0
+	sprint_button.anchor_right = 1.0
+	sprint_button.anchor_bottom = 1.0
+	sprint_button.position = Vector2(-156, -174)
+	sprint_button.size = Vector2(132, 58)
+	sprint_button.button_down.connect(func(): sprinting = true)
+	sprint_button.button_up.connect(func(): sprinting = false)
+	layer.add_child(sprint_button)
+
 func _make_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -157,8 +170,15 @@ func _physics_process(delta: float) -> void:
 	var direction := camera_pivot.global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)
 	direction.y = 0
 	direction = direction.normalized()
-	velocity.x = direction.x * move_speed
-	velocity.z = direction.z * move_speed
+	var current_speed := move_speed
+	var sprint_active := sprinting or Input.is_key_pressed(KEY_SHIFT)
+	if sprint_active and input_vector.length() > 0.1 and stamina > 0.0:
+		current_speed *= 1.65
+		stamina = maxf(0.0, stamina - 20.0 * delta)
+	else:
+		stamina = minf(100.0, stamina + 12.0 * delta)
+	velocity.x = direction.x * current_speed
+	velocity.z = direction.z * current_speed
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
@@ -177,7 +197,6 @@ func _process(delta: float) -> void:
 		thirst = maxf(0.0, thirst - 0.2)
 		if hunger <= 0.0 or thirst <= 0.0:
 			health = maxf(0.0, health - 0.8)
-		stamina = minf(100.0, stamina + 3.0)
 		_update_hud()
 
 func _try_interact() -> void:
