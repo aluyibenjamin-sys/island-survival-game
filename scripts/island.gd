@@ -107,17 +107,21 @@ func _build_world() -> void:
 		_add_pickup(resource_position, "coconuts", 1, "forest_coconuts_%02d" % index)
 
 	var player_target := get_node_or_null("Player") as Node3D
-	_add_wolf(Vector3(-16.0, 0.0, -13.0), player_target)
-	_add_wolf(Vector3(-19.0, 0.0, -10.0), player_target)
-	_add_wolf(Vector3(-13.0, 0.0, -17.0), player_target)
+	_add_wolf(Vector3(-16.0, 0.0, -13.0), player_target, "forest_wolf_01")
+	_add_wolf(Vector3(-19.0, 0.0, -10.0), player_target, "forest_wolf_02")
+	_add_wolf(Vector3(-13.0, 0.0, -17.0), player_target, "forest_wolf_03")
 
-func _add_wolf(pos: Vector3, target_node: Node3D) -> void:
+func _add_wolf(pos: Vector3, target_node: Node3D, wolf_id: String) -> void:
 	var wolf_script = load("res://scripts/wolf_enemy.gd")
 	var wolf := CharacterBody3D.new()
 	wolf.set_script(wolf_script)
 	wolf.set("target", target_node)
+	wolf.set("wolf_id", wolf_id)
 	wolf.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
 	add_child(wolf)
+
+func spawn_wolf_meat(pos: Vector3, stable_id: String) -> void:
+	_add_pickup(pos, "meat", 1, stable_id)
 
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
@@ -272,6 +276,9 @@ func _add_pickup(pos: Vector3, kind: String, quantity: int, stable_id: String) -
 		"coconuts":
 			material.albedo_color = Color(0.43, 0.25, 0.12)
 			visual.scale = Vector3(0.82, 0.7, 0.82)
+		"meat":
+			material.albedo_color = Color(0.43, 0.12, 0.085)
+			visual.scale = Vector3(1.0, 0.45, 0.72)
 	visual.material_override = material
 	pickup.add_child(visual)
 	add_child(pickup)
