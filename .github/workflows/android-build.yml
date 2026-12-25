@@ -1,4 +1,4 @@
-name: Android prototype build
+name: Godot project validation
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   validate-and-export:
-    name: Validate Godot project and export Android APK
+    name: Parse-check Godot project
     runs-on: ubuntu-latest
     steps:
       - name: Check out project
