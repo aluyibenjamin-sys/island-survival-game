@@ -55,6 +55,7 @@ func _make_camera() -> void:
 	ray = RayCast3D.new()
 	ray.target_position = Vector3(0, 0, -4.0)
 	ray.enabled = true
+	ray.collide_with_areas = true
 	camera.add_child(ray)
 
 func _make_mobile_controls() -> void:
@@ -116,7 +117,10 @@ func _add_move_button(layer: CanvasLayer, caption: String, offset: Vector2, dire
 	button.position = offset
 	button.modulate = Color(1, 1, 1, 0.78)
 	button.button_down.connect(func(): move_input = direction)
-	button.button_up.connect(func(): if move_input == direction: move_input = Vector2.ZERO)
+	button.button_up.connect(func():
+		if move_input == direction:
+			move_input = Vector2.ZERO
+	)
 	layer.add_child(button)
 
 func _toggle_camera() -> void:
