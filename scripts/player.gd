@@ -24,6 +24,7 @@ var campfire_nodes: Array[Node3D] = []
 var character_model: Node3D
 var character_animation: AnimationPlayer
 var active_animation := ""
+var death_label: Label
 
 func _ready() -> void:
 	_make_character()
@@ -159,6 +160,23 @@ func _make_hud() -> void:
 	inventory_label.add_theme_font_size_override("font_size", 17)
 	inventory_label.add_theme_color_override("font_color", Color(0.88, 0.94, 0.9))
 	layer.add_child(inventory_label)
+	death_label = Label.new()
+	death_label.text = "YOU DIED\nLOAD A SAVE TO CONTINUE"
+	death_label.anchor_left = 0.5
+	death_label.anchor_right = 0.5
+	death_label.anchor_top = 0.5
+	death_label.anchor_bottom = 0.5
+	death_label.offset_left = -260
+	death_label.offset_right = 260
+	death_label.offset_top = -65
+	death_label.offset_bottom = 65
+	death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	death_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	death_label.add_theme_font_size_override("font_size", 32)
+	death_label.add_theme_color_override("font_color", Color(1.0, 0.28, 0.2))
+	death_label.visible = false
+	layer.add_child(death_label)
 	_make_save_controls(layer)
 	_update_hud()
 
@@ -208,6 +226,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.004, -1.2, 1.2)
 
 func _physics_process(delta: float) -> void:
+	if health <= 0.0:
+		velocity = Vector3.ZERO
+		return
 	var input_vector := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
@@ -241,6 +262,9 @@ func _physics_process(delta: float) -> void:
 			_play_character_animation("Idle")
 
 func _process(delta: float) -> void:
+	if health <= 0.0:
+		death_label.visible = true
+		return
 	survival_clock += delta
 	autosave_clock += delta
 	if autosave_clock >= 60.0:
@@ -363,6 +387,7 @@ func _load_from_path(path: String) -> void:
 	camera_pivot.rotation.y = data.get_value("player", "camera_yaw", 0.0)
 	camera.rotation.x = data.get_value("player", "camera_pitch", 0.0)
 	health = data.get_value("player", "health", 100.0)
+	death_label.visible = health <= 0.0
 	hunger = data.get_value("player", "hunger", 100.0)
 	thirst = data.get_value("player", "thirst", 100.0)
 	stamina = data.get_value("player", "stamina", 100.0)
