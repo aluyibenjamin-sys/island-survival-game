@@ -192,11 +192,15 @@ func _add_tree(pos: Vector3) -> void:
 	crown.material_override = leaves
 	add_child(crown)
 
-func _add_pickup(pos: Vector3, kind: String, quantity: int) -> void:
+func _add_pickup(pos: Vector3, kind: String, quantity: int, stable_id: String) -> void:
+	var pickup_script = load("res://scripts/resource_pickup.gd")
+	if pickup_script.was_collected(stable_id):
+		return
 	var pickup := Area3D.new()
-	pickup.set_script(load("res://scripts/resource_pickup.gd"))
+	pickup.set_script(pickup_script)
 	pickup.resource_type = kind
 	pickup.amount = quantity
+	pickup.pickup_id = stable_id
 	pickup.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise) + 0.65, pos.z)
 	pickup.collision_layer = 2
 	pickup.collision_mask = 0
