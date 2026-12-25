@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 @export var target: Node3D
+@export var wolf_id := "wolf"
 @export var move_speed := 3.0
 @export var detection_range := 16.0
 @export var attack_range := 1.9
@@ -154,3 +155,6 @@ func take_damage(amount: float) -> void:
 		velocity = Vector3.ZERO
 		death_timer = 2.2
 		_play_animation("Die", true)
+		var island := get_parent()
+		if island != null and island.has_method("spawn_wolf_meat"):
+			island.spawn_wolf_meat(global_position, wolf_id + "_meat")
