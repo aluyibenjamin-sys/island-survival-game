@@ -37,7 +37,7 @@ jobs:
         with:
           packages: ''
 
-      - name: Install Godot Android SDK packages
+      - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
@@ -52,20 +52,35 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
 
+      - name: Install Godot 4.3 and Android export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot" "$HOME/.local/share/godot/export_templates/4.3.stable" "$HOME/.config/godot"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -oq /tmp/godot.zip -d "$HOME/.local/share/godot"
+          chmod +x "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          unzip -oq /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --version
+
+      - name: Import and validate project
+        run: |
+          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --editor --path . --quit
+
       - name: Export Android APK
-        uses: firebelley/godot-export@v8.0.0
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
-        with:
-          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-          relative_project_path: .
-          presets_to_export: Android
-          export_debug: true
-          relative_export_path: build
-          verbose: true
+        run: |
+          mkdir -p build
+          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --export-debug Android build/IslandSurvival-debug.apk --verbose
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
