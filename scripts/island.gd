@@ -146,6 +146,15 @@ func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
 	rock.material_override = material
 	add_child(rock)
 
+	var rock_body := StaticBody3D.new()
+	rock_body.position = rock.position
+	var rock_collision := CollisionShape3D.new()
+	var rock_shape := SphereShape3D.new()
+	rock_shape.radius = maxf(scale_value.x, maxf(scale_value.y, scale_value.z)) * 0.82
+	rock_collision.shape = rock_shape
+	rock_body.add_child(rock_collision)
+	add_child(rock_body)
+
 func _add_tree(pos: Vector3) -> void:
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
@@ -159,6 +168,17 @@ func _add_tree(pos: Vector3) -> void:
 	bark.albedo_color = Color(0.18, 0.095, 0.055)
 	trunk.material_override = bark
 	add_child(trunk)
+
+	var tree_body := StaticBody3D.new()
+	tree_body.position = Vector3(pos.x, ground_y, pos.z)
+	var trunk_collision := CollisionShape3D.new()
+	var trunk_shape := CapsuleShape3D.new()
+	trunk_shape.radius = 0.52
+	trunk_shape.height = 4.2
+	trunk_collision.shape = trunk_shape
+	trunk_collision.position.y = 2.1
+	tree_body.add_child(trunk_collision)
+	add_child(tree_body)
 
 	var crown := MeshInstance3D.new()
 	var crown_mesh := SphereMesh.new()
