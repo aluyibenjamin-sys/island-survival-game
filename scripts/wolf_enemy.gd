@@ -34,6 +34,9 @@ func _ready() -> void:
 			visual.rotation.y = PI
 			add_child(visual)
 			animation_player = visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			assert(animation_player != null, "Animated wolf GLB did not import an AnimationPlayer")
+			for clip_name in ["Idle", "Walk", "Run", "Attack", "Die"]:
+				assert(animation_player.has_animation(clip_name), "Wolf animation missing: " + clip_name)
 			_tint_wolf(visual)
 	patrol_origin = global_position
 	patrol_rng.randomize()
