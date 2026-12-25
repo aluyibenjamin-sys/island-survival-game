@@ -19,6 +19,8 @@ var inventory_label: Label
 var ray: RayCast3D
 var slot_selector: OptionButton
 var autosave_clock := 0.0
+var campfire_positions: Array[Vector3] = []
+var campfire_nodes: Array[Node3D] = []
 
 func _ready() -> void:
 	_make_character()
@@ -97,6 +99,17 @@ func _make_mobile_controls() -> void:
 	interact_button.size = Vector2(132, 64)
 	interact_button.pressed.connect(_try_interact)
 	layer.add_child(interact_button)
+
+	var craft_button := Button.new()
+	craft_button.text = "CRAFT FIRE"
+	craft_button.anchor_left = 1.0
+	craft_button.anchor_top = 1.0
+	craft_button.anchor_right = 1.0
+	craft_button.anchor_bottom = 1.0
+	craft_button.position = Vector2(-156, -244)
+	craft_button.size = Vector2(132, 58)
+	craft_button.pressed.connect(_craft_campfire)
+	layer.add_child(craft_button)
 
 	var sprint_button := Button.new()
 	sprint_button.text = "SPRINT"
@@ -209,6 +222,35 @@ func _process(delta: float) -> void:
 			health = maxf(0.0, health - 0.8)
 		_update_hud()
 
+func _craft_campfire() -> void:
+	if inventory.get("wood", 0) < 4 or inventory.get("stone", 0) < 3:
+		hud_label.text = "NEED 4 WOOD + 3 STONE"
+		return
+	inventory["wood"] -= 4
+	inventory["stone"] -= 3
+	var forward := -camera_pivot.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var place_position := global_position + forward * 2.4
+	place_position.y = global_position.y - 1.15
+	campfire_positions.append(place_position)
+	_spawn_campfire(place_position)
+	_update_hud()
+
+func _spawn_campfire(place_position: Vector3) -> void:
+	var fire_script = load("res://scripts/campfire.gd")
+	var fire := Node3D.new()
+	fire.set_script(fire_script)
+	fire.position = place_position
+	get_parent().add_child(fire)
+	campfire_nodes.append(fire)
+
+func _clear_campfires() -> void:
+	for fire in campfire_nodes:
+		if is_instance_valid(fire):
+			fire.queue_free()
+	campfire_nodes.clear()
+
 func _try_interact() -> void:
 	ray.force_raycast_update()
 	if ray.is_colliding():
@@ -268,6 +310,7 @@ func _save_to_path(path: String) -> void:
 	data.set_value("player", "thirst", thirst)
 	data.set_value("player", "stamina", stamina)
 	data.set_value("player", "inventory", inventory)
+	data.set_value("world", "campfires", campfire_positions)
 	data.save(path)
 
 func _load_from_path(path: String) -> void:
@@ -282,4 +325,9 @@ func _load_from_path(path: String) -> void:
 	thirst = data.get_value("player", "thirst", 100.0)
 	stamina = data.get_value("player", "stamina", 100.0)
 	inventory = data.get_value("player", "inventory", inventory)
+	_clear_campfires()
+	campfire_positions.clear()
+	for fire_position in data.get_value("world", "campfires", []):
+		campfire_positions.append(fire_position)
+		_spawn_campfire(fire_position)
 	_update_hud()
