@@ -11,19 +11,22 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - Health, hunger, thirst and stamina values
 - Collectible wood, stone, fiber, berries and coconuts
 - Three manual local save slots and a 60-second autosave for player position, stats and inventory
-- Collected beach pickups are recorded in a separate local world-state file and stay collected across reloads on the same installation
+- Beach and inland resource pickups, including wood, stone and fiber gathering spots
+- Craftable campfires (4 wood + 3 stone) with animated flames and dynamic light
+- Campfire locations are stored in manual save slots and autosaves
+- Collected resource pickups are recorded in a separate local world-state file and stay collected across reloads on the same installation
 
 ## Next milestones
-- Produce and test a working Android install build on a real device
+- Install and test the exported Android APK on a real device
 - Replace the temporary capsule player and primitive vegetation with properly licensed character/environment assets
 - Add proper character rigging and animation
 - Add wildlife, threats, combat, stealth and gathering tools
-- Add crafting, shelter building and per-save-slot world persistence
+- Expand crafting into tools, shelter building and per-save-slot resource/world persistence
 - Expand the island with story locations, abandoned facilities and dangerous regions
 - Tune graphics and performance for supported Android devices
 
 ## Honest development status
-This is an early gameplay prototype, not a finished or polished game. The player capsule, trees, rocks and resource pickups are temporary procedural blockout assets. Manual save slots currently store player position, camera direction, survival stats and inventory. Collected beach pickups persist globally on the device, rather than being stored separately in each save slot. Android export is being validated through GitHub Actions; a successful APK has not yet been confirmed.
+This is an early gameplay prototype, not a finished or polished game. The player capsule, trees, rocks and resource pickups are temporary procedural blockout assets. Manual save slots currently store player position, camera direction, survival stats and inventory. Collected beach pickups persist globally on the device, rather than being stored separately in each save slot. A 24 MB Android debug APK has been successfully exported by GitHub Actions. It has not yet been installed and tested on a physical Android device.
 
 ## Engine
 Godot 4.3, GDScript, Compatibility renderer.
