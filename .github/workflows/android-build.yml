@@ -77,6 +77,25 @@ jobs:
             --output assets/characters/survivor.glb
           test -s assets/characters/survivor.glb
 
+      - name: Probe free animated wolf asset
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/wolf-probe
+          curl --fail --location --max-time 90 \
+            https://mint.gg/api/moving-packs/free/wolf \
+            --output /tmp/wolf-probe/wolf-download
+          file /tmp/wolf-probe/wolf-download || true
+          ls -lh /tmp/wolf-probe/wolf-download || true
+
+      - name: Upload wolf asset probe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wolf-asset-probe
+          path: /tmp/wolf-probe/wolf-download
+          if-no-files-found: ignore
+          retention-days: 1
+
       - name: Import and validate project
         run: |
           "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --editor --path . --quit
