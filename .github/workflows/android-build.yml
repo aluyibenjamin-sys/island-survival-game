@@ -49,13 +49,13 @@ jobs:
           relative_project_path: .
           presets_to_export: Android
           export_debug: true
-          use_preset_export_path: true
+          relative_export_path: build
           verbose: true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Island-Survival-Android-APK
-          path: build/IslandSurvival-debug.apk
+          path: build/**/*.apk
           if-no-files-found: error
           retention-days: 14
