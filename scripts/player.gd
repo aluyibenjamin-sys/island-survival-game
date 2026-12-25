@@ -399,7 +399,7 @@ func _update_hud() -> void:
 		return
 	var warmth_status := "   WARM" if _is_near_campfire() else ""
 	hud_label.text = "HEALTH %d   FOOD %d   WATER %d%s" % [roundi(health), roundi(hunger), roundi(thirst), warmth_status]
-	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d   COCONUTS %d   MEAT %d   SPEAR %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0), inventory.get("meat", 0), inventory.get("spears", 0)]
+	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d\\nCOCONUTS %d   MEAT %d   SPEAR %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0), inventory.get("meat", 0), inventory.get("spears", 0)]
 
 func _make_save_controls(layer: CanvasLayer) -> void:
 	slot_selector = OptionButton.new()
