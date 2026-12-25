@@ -45,6 +45,9 @@ jobs:
           godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           relative_project_path: .
           presets_to_export: Android
+          export_debug: true
+          use_preset_export_path: true
+          verbose: true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
