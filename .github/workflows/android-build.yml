@@ -103,6 +103,10 @@ jobs:
         run: |
           "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --quit-after 120
 
+      - name: Test shelter crafting, rest and save recovery
+        run: |
+          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/shelter_smoke_test.gd
+
       - name: Export Android APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
