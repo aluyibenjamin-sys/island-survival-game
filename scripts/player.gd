@@ -59,6 +59,8 @@ func _make_camera() -> void:
 	ray.target_position = Vector3(0, 0, -4.0)
 	ray.enabled = true
 	ray.collide_with_areas = true
+	ray.collide_with_bodies = false
+	ray.collision_mask = 2
 	camera.add_child(ray)
 
 func _make_mobile_controls() -> void:
