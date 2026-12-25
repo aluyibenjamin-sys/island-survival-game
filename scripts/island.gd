@@ -21,6 +21,9 @@ func _process(delta: float) -> void:
 	var day_color := Color(0.48, 0.56, 0.58)
 	world_environment.ambient_light_color = night_color.lerp(day_color, clampf(daylight * 0.85 + 0.2, 0.0, 1.0))
 
+func advance_to_morning() -> void:
+	day_phase = 0.22
+
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
