@@ -25,6 +25,7 @@ var character_model: Node3D
 var character_animation: AnimationPlayer
 var active_animation := ""
 var attack_cooldown := 0.0
+var player_attack_animation_time := 0.0
 var death_label: Label
 
 func _ready() -> void:
@@ -49,6 +50,7 @@ func _make_character() -> void:
 			assert(character_animation != null, "Survivor GLB did not import an AnimationPlayer")
 			for clip_name in ["Idle", "Walk", "Run"]:
 				assert(character_animation.has_animation(clip_name), "Survivor animation missing: " + clip_name)
+			_load_combat_animations()
 			_play_character_animation("Idle")
 	if character_model == null:
 		# Keep the prototype playable in editor copies where the optional model is absent.
@@ -70,6 +72,39 @@ func _make_character() -> void:
 	collision.shape = shape
 	collision.position.y = 0.9
 	add_child(collision)
+
+func _load_combat_animations() -> void:
+	var animation_path := "res://assets/animations/weapon-combat.glb"
+	if not ResourceLoader.exists(animation_path) or character_model == null or character_animation == null:
+		return
+	var source_scene := load(animation_path) as PackedScene
+	if source_scene == null:
+		return
+	var source_root := source_scene.instantiate() as Node3D
+	if source_root == null:
+		return
+	var source_player := source_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var source_skeleton := source_root.find_child("Skeleton3D", true, false) as Skeleton3D
+	var target_skeleton := character_model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if source_player == null or source_skeleton == null or target_skeleton == null:
+		source_root.free()
+		return
+	if source_skeleton.get_bone_count() != target_skeleton.get_bone_count():
+		source_root.free()
+		return
+	for bone_index in range(source_skeleton.get_bone_count()):
+		if source_skeleton.get_bone_name(bone_index) != target_skeleton.get_bone_name(bone_index):
+			source_root.free()
+			return
+	var target_library := character_animation.get_animation_library("")
+	if target_library == null:
+		target_library = AnimationLibrary.new()
+		character_animation.add_animation_library("", target_library)
+	for clip_pair in [["SpearThrust", "Sword Thrust"], ["SwordSlash", "Sword Slash"], ["SwordIdle", "Sword Idle"]]:
+		var source_animation := source_player.get_animation(clip_pair[1])
+		if source_animation != null:
+			target_library.add_animation(clip_pair[0], source_animation.duplicate())
+	source_root.free()
 
 func _play_character_animation(animation_name: String) -> void:
 	if character_animation == null or not character_animation.has_animation(animation_name):
@@ -255,6 +290,7 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		velocity = Vector3.ZERO
 		return
+	player_attack_animation_time = maxf(0.0, player_attack_animation_time - delta)
 	var input_vector := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
@@ -282,10 +318,11 @@ func _physics_process(delta: float) -> void:
 	if character_model != null:
 		if direction.length() > 0.1:
 			character_model.rotation.y = atan2(direction.x, direction.z)
-		if Vector2(velocity.x, velocity.z).length() > 0.25:
-			_play_character_animation("Run" if sprint_active else "Walk")
-		else:
-			_play_character_animation("Idle")
+		if player_attack_animation_time <= 0.0:
+			if Vector2(velocity.x, velocity.z).length() > 0.25:
+				_play_character_animation("Run" if sprint_active else "Walk")
+			else:
+				_play_character_animation("Idle")
 
 func _process(delta: float) -> void:
 	if health <= 0.0:
@@ -362,6 +399,8 @@ func _try_attack() -> void:
 	if attack_cooldown > 0.0:
 		return
 	attack_cooldown = 0.55
+	player_attack_animation_time = 1.2
+	_play_character_animation("SpearThrust")
 	ray.force_raycast_update()
 	if ray.is_colliding():
 		var target_node := ray.get_collider()
