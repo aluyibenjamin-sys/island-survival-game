@@ -12,7 +12,7 @@ A native 3D survival game prototype built with **Godot 4** for Android.
 - Health, hunger, thirst and stamina values
 - Collectible wood, stone, fiber, berries and coconuts
 - Three manual local save slots and a 60-second autosave for player position, stats and inventory
-- Beach and inland resource pickups, including wood, stone and fiber gathering spots
+- Beach and inland resource pickups for wood, stone, fiber, berries and coconuts
 - Craftable campfires (4 wood + 3 stone) with animated flames and dynamic light
 - Campfire locations are stored in manual save slots and autosaves
 - Standing near a campfire restores health and stamina while hunger and thirst are above zero
