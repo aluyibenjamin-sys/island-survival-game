@@ -1,0 +1,149 @@
+extends CharacterBody3D
+
+@export var target: Node3D
+@export var move_speed := 3.0
+@export var detection_range := 16.0
+@export var attack_range := 1.9
+@export var attack_damage := 11.0
+
+var animation_player: AnimationPlayer
+var active_animation := ""
+var patrol_origin := Vector3.ZERO
+var patrol_target := Vector3.ZERO
+var patrol_rng := RandomNumberGenerator.new()
+var attack_cooldown := 0.0
+var attack_animation_time := 0.0
+var health := 100.0
+var dead := false
+var death_timer := 0.0
+var gravity := 18.0
+
+func _ready() -> void:
+	collision_layer = 4
+	collision_mask = 1
+	_create_collision()
+	var model_path := "res://assets/creatures/wolf.glb"
+	if ResourceLoader.exists(model_path):
+		var model_scene := load(model_path) as PackedScene
+		if model_scene != null:
+			var visual := model_scene.instantiate()
+			visual.name = "WolfVisual"
+			visual.scale = Vector3.ONE * 0.82
+			visual.rotation.y = PI
+			add_child(visual)
+			animation_player = visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			_tint_wolf(visual)
+	patrol_origin = global_position
+	patrol_rng.randomize()
+	_choose_patrol_target()
+	_play_animation("Idle")
+
+func _create_collision() -> void:
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.72, 0.72, 1.42)
+	collision.shape = shape
+	collision.position.y = 0.38
+	add_child(collision)
+
+func _tint_wolf(visual: Node) -> void:
+	for mesh_node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		for surface in range(mesh_instance.mesh.get_surface_count()):
+			var source_material := mesh_instance.get_active_material(surface)
+			if source_material is StandardMaterial3D:
+				var tinted := source_material.duplicate() as StandardMaterial3D
+				tinted.albedo_color = tinted.albedo_color * Color(0.62, 0.42, 0.42)
+				mesh_instance.set_surface_override_material(surface, tinted)
+
+func _choose_patrol_target() -> void:
+	patrol_target = patrol_origin + Vector3(
+		patrol_rng.randf_range(-5.5, 5.5),
+		0.0,
+		patrol_rng.randf_range(-5.5, 5.5)
+	)
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		death_timer -= delta
+		if death_timer <= 0.0:
+			queue_free()
+		return
+
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	attack_animation_time = maxf(0.0, attack_animation_time - delta)
+	var move_direction := Vector3.ZERO
+	var animation_name := "Idle"
+
+	if target != null and is_instance_valid(target):
+		var to_target := target.global_position - global_position
+		to_target.y = 0.0
+		var distance := to_target.length()
+		if distance <= detection_range:
+			if distance > attack_range:
+				move_direction = to_target.normalized()
+				animation_name = "Run" if distance > 7.0 else "Walk"
+			elif attack_animation_time > 0.0:
+				animation_name = "Attack"
+			else:
+				if attack_cooldown <= 0.0:
+					attack_cooldown = 1.55
+					attack_animation_time = 0.95
+					animation_name = "Attack"
+					_play_animation("Attack", true)
+					if target.has_method("take_damage"):
+						target.take_damage(attack_damage)
+				else:
+					animation_name = "Idle"
+		else:
+			move_direction = _patrol_direction()
+			animation_name = "Walk" if move_direction.length() > 0.1 else "Idle"
+	else:
+		move_direction = _patrol_direction()
+		animation_name = "Walk" if move_direction.length() > 0.1 else "Idle"
+
+	if move_direction.length() > 0.1:
+		rotation.y = atan2(move_direction.x, move_direction.z)
+		velocity.x = move_direction.x * move_speed
+		velocity.z = move_direction.z * move_speed
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
+
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	if animation_name != "Attack" or attack_animation_time > 0.0:
+		_play_animation(animation_name)
+
+func _patrol_direction() -> Vector3:
+	var to_patrol := patrol_target - global_position
+	to_patrol.y = 0.0
+	if to_patrol.length() < 1.2:
+		_choose_patrol_target()
+		return Vector3.ZERO
+	return to_patrol.normalized()
+
+func _play_animation(animation_name: String, restart: bool = false) -> void:
+	if animation_player == null or not animation_player.has_animation(animation_name):
+		return
+	if active_animation == animation_name and not restart:
+		return
+	animation_player.play(animation_name)
+	active_animation = animation_name
+
+func take_damage(amount: float) -> void:
+	if dead:
+		return
+	health = maxf(0.0, health - amount)
+	if health <= 0.0:
+		dead = true
+		collision_layer = 0
+		collision_mask = 0
+		velocity = Vector3.ZERO
+		death_timer = 2.2
+		_play_animation("Die", true)
