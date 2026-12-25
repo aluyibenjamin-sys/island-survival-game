@@ -84,9 +84,14 @@ func _load_combat_animations() -> void:
 	if source_root == null:
 		return
 	var source_player := source_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	var source_skeleton := source_root.find_child("Skeleton3D", true, false) as Skeleton3D
-	var target_skeleton := character_model.find_child("Skeleton3D", true, false) as Skeleton3D
-	if source_player == null or source_skeleton == null or target_skeleton == null:
+	var source_skeletons := source_root.find_children("*", "Skeleton3D", true, false)
+	var target_skeletons := character_model.find_children("*", "Skeleton3D", true, false)
+	if source_player == null or source_skeletons.is_empty() or target_skeletons.is_empty():
+		source_root.free()
+		return
+	var source_skeleton := source_skeletons[0] as Skeleton3D
+	var target_skeleton := target_skeletons[0] as Skeleton3D
+	if source_skeleton == null or target_skeleton == null:
 		source_root.free()
 		return
 	if source_skeleton.get_bone_count() != target_skeleton.get_bone_count():
@@ -104,6 +109,7 @@ func _load_combat_animations() -> void:
 		var source_animation := source_player.get_animation(clip_pair[1])
 		if source_animation != null:
 			target_library.add_animation(clip_pair[0], source_animation.duplicate())
+	assert(character_animation.has_animation("SpearThrust"), "Spear-thrust animation failed to load")
 	source_root.free()
 
 func _play_character_animation(animation_name: String) -> void:
