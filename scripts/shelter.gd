@@ -24,7 +24,7 @@ func _build_shelter() -> void:
 	_add_box("Sleeping mat", Vector3(1.55, 0.1, 1.95), Vector3(0, 0.28, -0.35), leaf_mat, Vector3.ZERO, false)
 	_add_box("Front crossbar", Vector3(3.5, 0.16, 0.16), Vector3(0, 2.35, 1.2), wood)
 
-func _add_box(part_name: String, dimensions: Vector3, part_position: Vector3, material: Material, part_rotation := Vector3.ZERO, collidable := true) -> void:
+func _add_box(part_name: String, dimensions: Vector3, part_position: Vector3, material: Material, part_rotation: Vector3 = Vector3.ZERO, collidable: bool = true) -> void:
 	var part := MeshInstance3D.new()
 	part.name = part_name
 	var mesh := BoxMesh.new()
