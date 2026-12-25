@@ -428,6 +428,9 @@ func _make_save_controls(layer: CanvasLayer) -> void:
 	layer.add_child(load_button)
 
 func _save_to_path(path: String) -> void:
+	if health <= 0.0:
+		hud_label.text = "CANNOT SAVE AFTER DEATH — LOAD A PREVIOUS SAVE"
+		return
 	var data := ConfigFile.new()
 	data.set_value("player", "position", global_position)
 	data.set_value("player", "camera_yaw", camera_pivot.rotation.y)
