@@ -75,6 +75,7 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	attack_animation_time = maxf(0.0, attack_animation_time - delta)
 	var move_direction := Vector3.ZERO
+	var current_speed := 1.15
 	var animation_name := "Idle"
 
 	if target != null and is_instance_valid(target):
@@ -84,13 +85,14 @@ func _physics_process(delta: float) -> void:
 		if distance <= detection_range:
 			if distance > attack_range:
 				move_direction = to_target.normalized()
+				current_speed = move_speed if distance > 7.0 else move_speed * 0.7
 				animation_name = "Run" if distance > 7.0 else "Walk"
 			elif attack_animation_time > 0.0:
 				animation_name = "Attack"
 			else:
 				if attack_cooldown <= 0.0:
 					attack_cooldown = 1.55
-					attack_animation_time = 0.95
+					attack_animation_time = 1.1
 					animation_name = "Attack"
 					_play_animation("Attack", true)
 					if target.has_method("take_damage"):
@@ -106,11 +108,11 @@ func _physics_process(delta: float) -> void:
 
 	if move_direction.length() > 0.1:
 		rotation.y = atan2(move_direction.x, move_direction.z)
-		velocity.x = move_direction.x * move_speed
-		velocity.z = move_direction.z * move_speed
+		velocity.x = move_direction.x * current_speed
+		velocity.z = move_direction.z * current_speed
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
+		velocity.x = move_toward(velocity.x, 0.0, current_speed * 5.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, current_speed * 5.0 * delta)
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
