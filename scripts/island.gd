@@ -121,7 +121,7 @@ func _create_terrain() -> void:
 
 func _height_at(x: float, z: float, noise: FastNoiseLite) -> float:
 	var distance := Vector2(x, z).length()
-	var edge := clamp(1.0 - distance / ISLAND_RADIUS, 0.0, 1.0)
+	var edge := clampf(1.0 - distance / ISLAND_RADIUS, 0.0, 1.0)
 	var broad_hill: float = pow(edge, 0.72) * 8.0 - 1.55
 	var detail := noise.get_noise_2d(x, z) * 1.05
 	var ridges := absf(noise.get_noise_2d(x * 1.8 + 120.0, z * 1.8)) * 0.45
