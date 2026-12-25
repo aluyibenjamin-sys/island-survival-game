@@ -83,7 +83,7 @@ func _build_world() -> void:
 		_add_tree(tree_position)
 
 	# Extra gathering spots pull the player inland before the first craft.
-	for index in range(8):
+	for index in range(14):
 		var angle := forest_rng.randf_range(0.0, TAU)
 		var radius := forest_rng.randf_range(12.0, 25.0)
 		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
@@ -93,7 +93,7 @@ func _build_world() -> void:
 		var radius := forest_rng.randf_range(12.0, 25.0)
 		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 		_add_pickup(resource_position, "stone", 1, "forest_stone_%02d" % index)
-	for index in range(5):
+	for index in range(8):
 		var angle := forest_rng.randf_range(0.0, TAU)
 		var radius := forest_rng.randf_range(12.0, 25.0)
 		var resource_position := Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
