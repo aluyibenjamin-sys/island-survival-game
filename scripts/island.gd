@@ -119,6 +119,9 @@ func _build_world() -> void:
 	_add_wolf(Vector3(-16.0, 0.0, -13.0), player_target, "forest_wolf_01")
 	_add_wolf(Vector3(-19.0, 0.0, -10.0), player_target, "forest_wolf_02")
 	_add_wolf(Vector3(-13.0, 0.0, -17.0), player_target, "forest_wolf_03")
+	_add_deer(Vector3(-23.0, 0.0, -3.0), "forest_deer_01")
+	_add_deer(Vector3(20.0, 0.0, -17.0), "forest_deer_02")
+	_add_deer(Vector3(23.0, 0.0, 12.0), "forest_deer_03")
 
 func _add_noise_hazard(pos: Vector3, hazard_id: String) -> void:
 	var hazard_script = load("res://scripts/noise_hazard.gd")
@@ -140,6 +143,14 @@ func _add_wolf(pos: Vector3, target_node: Node3D, wolf_id: String) -> void:
 	wolf.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
 	add_child(wolf)
 
+func _add_deer(pos: Vector3, deer_id: String) -> void:
+	var deer := CharacterBody3D.new()
+	deer.set_script(load("res://scripts/deer_prey.gd"))
+	deer.name = deer_id
+	deer.set("deer_id", deer_id)
+	deer.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
+	add_child(deer)
+
 func emit_noise(noise_position: Vector3, loudness: float) -> void:
 	for node in get_children():
 		if node.has_method("hear_noise"):
@@ -152,6 +163,9 @@ func alert_pack_flee(death_position: Vector3, dead_wolf: Node) -> void:
 
 func spawn_wolf_meat(pos: Vector3, stable_id: String) -> void:
 	_add_pickup(pos, "meat", 1, stable_id)
+
+func spawn_deer_meat(pos: Vector3, stable_id: String) -> void:
+	_add_pickup(pos, "meat", 2, stable_id)
 
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
