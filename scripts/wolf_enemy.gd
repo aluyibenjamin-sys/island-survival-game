@@ -222,7 +222,8 @@ static func was_killed(id: String) -> bool:
 	if state.load("user://world_state.cfg") != OK or not bool(state.get_value("killed_wolves", id, false)):
 		return false
 	var respawn_at := float(state.get_value("wolf_respawn_at", id, 0.0))
-	if Time.get_unix_time_from_system() >= respawn_at:
+	var world_elapsed := float(state.get_value("world", "elapsed_seconds", 0.0))
+	if world_elapsed >= respawn_at:
 		state.set_value("killed_wolves", id, false)
 		state.erase_section_key("wolf_respawn_at", id)
 		state.save("user://world_state.cfg")
@@ -233,7 +234,9 @@ func _save_death() -> void:
 	var state := ConfigFile.new()
 	state.load("user://world_state.cfg")
 	state.set_value("killed_wolves", wolf_id, true)
-	state.set_value("wolf_respawn_at", wolf_id, Time.get_unix_time_from_system() + WOLF_RESPAWN_SECONDS)
+	var island := get_parent()
+	var world_elapsed := float(island.get("world_elapsed_seconds")) if island != null else 0.0
+	state.set_value("wolf_respawn_at", wolf_id, world_elapsed + WOLF_RESPAWN_SECONDS)
 	state.save("user://world_state.cfg")
 
 func take_damage(amount: float) -> void:
