@@ -572,11 +572,11 @@ func _set_thermal_vision(enabled: bool) -> void:
 	if thermal_button != null:
 		thermal_button.text = "THERMAL: ON" if thermal_vision_active else "THERMAL: OFF"
 		thermal_button.disabled = not has_thermal_goggles
-	var island := get_parent()
-	if island != null:
-		for node in island.get_children():
-			if node.has_method("set_thermal_vision"):
-				node.set_thermal_vision(thermal_vision_active)
+	# Use the predator group so thermal vision reaches every wolf, even if
+	# the island scene later nests wildlife under region/streaming containers.
+	for node in get_tree().get_nodes_in_group("predators"):
+		if node.has_method("set_thermal_vision"):
+			node.set_thermal_vision(thermal_vision_active)
 
 func show_status(message: String) -> void:
 	if hud_label != null:
