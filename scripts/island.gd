@@ -8,11 +8,21 @@ var world_environment: Environment
 @export var day_cycle_seconds := 720.0
 var day_phase := 0.22
 var wolf_respawn_check_clock := 0.0
+var world_elapsed_seconds := 0.0
+var world_time_save_clock := 0.0
 
 func _ready() -> void:
+	var saved_world := ConfigFile.new()
+	if saved_world.load("user://world_state.cfg") == OK:
+		world_elapsed_seconds = float(saved_world.get_value("world", "elapsed_seconds", 0.0))
 	_build_world()
 
 func _process(delta: float) -> void:
+	world_elapsed_seconds += delta
+	world_time_save_clock += delta
+	if world_time_save_clock >= 10.0:
+		world_time_save_clock = 0.0
+		_save_world_elapsed_time()
 	day_phase = fposmod(day_phase + delta / day_cycle_seconds, 1.0)
 	var sun_angle := day_phase * TAU
 	var daylight := sin(sun_angle)
@@ -27,7 +37,16 @@ func _process(delta: float) -> void:
 		_try_respawn_wolves()
 
 func advance_to_morning() -> void:
+	var time_skip := fposmod(0.22 - day_phase, 1.0) * day_cycle_seconds
+	world_elapsed_seconds += time_skip
 	day_phase = 0.22
+	_save_world_elapsed_time()
+
+func _save_world_elapsed_time() -> void:
+	var state := ConfigFile.new()
+	state.load("user://world_state.cfg")
+	state.set_value("world", "elapsed_seconds", world_elapsed_seconds)
+	state.save("user://world_state.cfg")
 
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
