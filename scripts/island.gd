@@ -35,6 +35,7 @@ func _process(delta: float) -> void:
 	if wolf_respawn_check_clock >= 5.0:
 		wolf_respawn_check_clock = 0.0
 		_try_respawn_wolves()
+		_try_respawn_deer()
 
 func advance_to_morning() -> void:
 	var time_skip := fposmod(0.22 - day_phase, 1.0) * day_cycle_seconds
@@ -180,12 +181,25 @@ func _try_respawn_wolves() -> void:
 			_add_wolf(spawn["position"], target_node, spawn["id"])
 
 func _add_deer(pos: Vector3, deer_id: String) -> void:
+	var deer_script = load("res://scripts/deer_prey.gd")
+	if deer_script.was_killed(deer_id):
+		return
 	var deer := CharacterBody3D.new()
-	deer.set_script(load("res://scripts/deer_prey.gd"))
+	deer.set_script(deer_script)
 	deer.name = deer_id
 	deer.set("deer_id", deer_id)
 	deer.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
 	add_child(deer)
+
+func _try_respawn_deer() -> void:
+	var deer_spawns := [
+		{"id": "forest_deer_01", "position": Vector3(-23.0, 0.0, -3.0)},
+		{"id": "forest_deer_02", "position": Vector3(20.0, 0.0, -17.0)},
+		{"id": "forest_deer_03", "position": Vector3(23.0, 0.0, 12.0)}
+	]
+	for spawn in deer_spawns:
+		if get_node_or_null(spawn["id"]) == null:
+			_add_deer(spawn["position"], spawn["id"])
 
 func emit_noise(noise_position: Vector3, loudness: float) -> void:
 	for node in get_children():
@@ -201,7 +215,8 @@ func spawn_wolf_meat(pos: Vector3, stable_id: String) -> void:
 	_add_pickup(pos, "meat", 1, stable_id)
 
 func spawn_deer_meat(pos: Vector3, stable_id: String) -> void:
-	_add_pickup(pos, "meat", 2, stable_id)
+	var generation := floori(world_elapsed_seconds / 2160.0)
+	_add_pickup(pos, "meat", 2, stable_id + "_%d" % generation)
 
 func _create_terrain() -> void:
 	terrain_noise = FastNoiseLite.new()
