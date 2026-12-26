@@ -69,6 +69,11 @@ func _build_world() -> void:
 	_add_tree(Vector3(-17, -0.4, -4))
 	_add_tree(Vector3(18, -0.4, 9))
 	_add_tree(Vector3(2, 0.0, -20))
+	_add_noise_hazard(Vector3(-12.0, 0.0, -8.0), "forest_branch_01")
+	_add_noise_hazard(Vector3(-21.0, 0.0, -15.0), "forest_branch_02")
+	_add_noise_hazard(Vector3(7.0, 0.0, -15.0), "forest_branch_03")
+	_add_noise_hazard(Vector3(15.0, 0.0, 6.0), "forest_branch_04")
+	_add_noise_hazard(Vector3(-5.0, 0.0, 18.0), "forest_branch_05")
 	_add_pickup(Vector3(-1.5, 0.0, 5.0), "wood", 2, "beach_wood")
 	_add_pickup(Vector3(1.0, 0.0, 3.0), "stone", 2, "beach_stone")
 	_add_pickup(Vector3(2.8, 0.0, 6.0), "fiber", 3, "beach_fiber")
@@ -113,6 +118,15 @@ func _build_world() -> void:
 	_add_wolf(Vector3(-16.0, 0.0, -13.0), player_target, "forest_wolf_01")
 	_add_wolf(Vector3(-19.0, 0.0, -10.0), player_target, "forest_wolf_02")
 	_add_wolf(Vector3(-13.0, 0.0, -17.0), player_target, "forest_wolf_03")
+
+func _add_noise_hazard(pos: Vector3, hazard_id: String) -> void:
+	var hazard_script = load("res://scripts/noise_hazard.gd")
+	var hazard := Area3D.new()
+	hazard.set_script(hazard_script)
+	hazard.name = hazard_id
+	hazard.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise) + 0.12, pos.z)
+	hazard.set("hazard_id", hazard_id)
+	add_child(hazard)
 
 func _add_wolf(pos: Vector3, target_node: Node3D, wolf_id: String) -> void:
 	var wolf_script = load("res://scripts/wolf_enemy.gd")
