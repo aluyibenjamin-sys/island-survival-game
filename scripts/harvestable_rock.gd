@@ -9,6 +9,7 @@ func interact(player: Node) -> void:
 	if depleted or not is_instance_valid(player):
 		return
 	hits_remaining -= 1
+	_hit_feedback()
 	if hits_remaining > 0:
 		if player.has_method("show_status"):
 			player.show_status("MINING ROCK — %d MORE HITS" % hits_remaining)
@@ -40,3 +41,11 @@ static func was_mined(id: String) -> bool:
 	if state.load("user://world_state.cfg") != OK:
 		return false
 	return bool(state.get_value("mined_rocks", id, false))
+
+func _hit_feedback() -> void:
+	if not is_instance_valid(rock_visual):
+		return
+	var original_scale := rock_visual.scale
+	var tween := create_tween()
+	tween.tween_property(rock_visual, "scale", original_scale * 0.94, 0.045)
+	tween.tween_property(rock_visual, "scale", original_scale, 0.075)
