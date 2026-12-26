@@ -7,7 +7,7 @@ func _run_character_test() -> void:
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	var player: Node = scene.get_node("Player")
+	var player: Variant = scene.get_node("Player")
 	assert(player.character_model != null, "Rigged survivor model was not loaded")
 	var skeletons: Array = player.character_model.find_children("*", "Skeleton3D", true, false)
 	assert(not skeletons.is_empty(), "Survivor has no humanoid skeleton")
