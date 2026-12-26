@@ -11,7 +11,7 @@ var health := 100.0
 var hunger := 100.0
 var thirst := 100.0
 var stamina := 100.0
-var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0, "meat": 0, "spears": 0}
+var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0, "meat": 0, "spears": 0, "thermal_goggles": 0}
 var survival_clock := 0.0
 var footstep_noise_clock := 0.0
 var crouching := false
@@ -31,6 +31,11 @@ var active_animation := ""
 var attack_cooldown := 0.0
 var player_attack_animation_time := 0.0
 var death_label: Label
+var thermal_button: Button
+var thermal_overlay: ColorRect
+var thermal_charge := 100.0
+var thermal_vision_active := false
+var has_thermal_goggles := false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -162,6 +167,14 @@ func _make_mobile_controls() -> void:
 	)
 	layer.add_child(crouch_button)
 
+	thermal_button = Button.new()
+	thermal_button.text = "THERMAL: LOCKED"
+	thermal_button.position = Vector2(300, 24)
+	thermal_button.size = Vector2(150, 54)
+	thermal_button.disabled = true
+	thermal_button.pressed.connect(_toggle_thermal_vision)
+	layer.add_child(thermal_button)
+
 	var hint := Label.new()
 	hint.text = "drag right side to look"
 	hint.position = Vector2(24, 82)
@@ -254,6 +267,12 @@ func _make_mobile_controls() -> void:
 func _make_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	thermal_overlay = ColorRect.new()
+	thermal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	thermal_overlay.color = Color(0.025, 0.13, 0.19, 0.22)
+	thermal_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thermal_overlay.visible = false
+	layer.add_child(thermal_overlay)
 	hud_label = Label.new()
 	hud_label.position = Vector2(24, 148)
 	hud_label.add_theme_font_size_override("font_size", 19)
@@ -381,6 +400,12 @@ func _process(delta: float) -> void:
 		death_label.visible = true
 		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	if thermal_vision_active:
+		thermal_charge = maxf(0.0, thermal_charge - delta * 1.0)
+		if thermal_charge <= 0.0:
+			_set_thermal_vision(false)
+	elif has_thermal_goggles and _is_near_campfire():
+		thermal_charge = minf(100.0, thermal_charge + delta * 0.45)
 	survival_clock += delta
 	autosave_clock += delta
 	if autosave_clock >= 60.0:
@@ -529,6 +554,30 @@ func _try_interact() -> void:
 		elif target != null and target.has_method("interact"):
 			target.interact(self)
 
+func _toggle_thermal_vision() -> void:
+	if not has_thermal_goggles:
+		show_status("THERMAL GOGGLES NOT FOUND")
+		return
+	if thermal_vision_active:
+		_set_thermal_vision(false)
+	elif thermal_charge >= 5.0:
+		_set_thermal_vision(true)
+	else:
+		show_status("THERMAL BATTERY EMPTY — RECHARGE AT A CAMPFIRE")
+
+func _set_thermal_vision(enabled: bool) -> void:
+	thermal_vision_active = enabled and has_thermal_goggles and thermal_charge > 0.0
+	if thermal_overlay != null:
+		thermal_overlay.visible = thermal_vision_active
+	if thermal_button != null:
+		thermal_button.text = "THERMAL: ON" if thermal_vision_active else "THERMAL: OFF"
+		thermal_button.disabled = not has_thermal_goggles
+	var island := get_parent()
+	if island != null:
+		for node in island.get_children():
+			if node.has_method("set_thermal_vision"):
+				node.set_thermal_vision(thermal_vision_active)
+
 func show_status(message: String) -> void:
 	if hud_label != null:
 		hud_label.text = message
@@ -543,7 +592,14 @@ func add_resource(resource_type: String, amount: int) -> void:
 	if not inventory.has(resource_type):
 		inventory[resource_type] = 0
 	inventory[resource_type] += amount
-	if resource_type == "berries":
+	if resource_type == "thermal_goggles":
+		has_thermal_goggles = true
+		thermal_charge = 100.0
+		if thermal_button != null:
+			thermal_button.disabled = false
+			thermal_button.text = "THERMAL: OFF"
+		show_status("THERMAL GOGGLES RECOVERED — USE THEM TO SCOUT AT NIGHT")
+	elif resource_type == "berries":
 		hunger = minf(100.0, hunger + 22.0 * amount)
 	elif resource_type == "coconuts":
 		thirst = minf(100.0, thirst + 25.0 * amount)
@@ -555,7 +611,8 @@ func _update_hud() -> void:
 	if hud_label == null:
 		return
 	var warmth_status := "   WARM" if _is_near_campfire() else ("   SHELTER" if _is_near_shelter() else "")
-	hud_label.text = "HEALTH %d   FOOD %d   WATER %d%s" % [roundi(health), roundi(hunger), roundi(thirst), warmth_status]
+	var thermal_status := "   THERMAL %d%%" % roundi(thermal_charge) if has_thermal_goggles else ""
+	hud_label.text = "HEALTH %d   FOOD %d   WATER %d%s%s" % [roundi(health), roundi(hunger), roundi(thirst), warmth_status, thermal_status]
 	inventory_label.text = "WOOD %d   STONE %d   FIBER %d   BERRIES %d\\nCOCONUTS %d   MEAT %d   SPEAR %d" % [inventory.get("wood", 0), inventory.get("stone", 0), inventory.get("fiber", 0), inventory.get("berries", 0), inventory.get("coconuts", 0), inventory.get("meat", 0), inventory.get("spears", 0)]
 
 func _make_save_controls(layer: CanvasLayer) -> void:
@@ -597,6 +654,7 @@ func _save_to_path(path: String) -> void:
 	data.set_value("player", "thirst", thirst)
 	data.set_value("player", "stamina", stamina)
 	data.set_value("player", "inventory", inventory)
+	data.set_value("player", "thermal_charge", thermal_charge)
 	data.set_value("world", "campfires", campfire_positions)
 	data.set_value("world", "shelters", shelter_positions)
 	data.save(path)
@@ -614,6 +672,9 @@ func _load_from_path(path: String) -> void:
 	thirst = data.get_value("player", "thirst", 100.0)
 	stamina = data.get_value("player", "stamina", 100.0)
 	inventory = data.get_value("player", "inventory", inventory)
+	has_thermal_goggles = inventory.get("thermal_goggles", 0) > 0
+	thermal_charge = data.get_value("player", "thermal_charge", 100.0)
+	_set_thermal_vision(false)
 	_clear_campfires()
 	campfire_positions.clear()
 	for fire_position in data.get_value("world", "campfires", []):
