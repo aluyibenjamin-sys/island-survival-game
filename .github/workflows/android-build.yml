@@ -91,10 +91,24 @@ jobs:
           file assets/creatures/wolf.glb
           test -s assets/creatures/wolf.glb
 
-      - name: Download animated roe deer wildlife
+      - name: Download and convert animated roe deer wildlife
         run: |
           mkdir -p assets/creatures
-          curl --fail --location --retry 3 --retry-delay 2 https://tevy.dev/models/roe-deer/v1/lod0.glb --output assets/creatures/deer.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://tevy.dev/models/roe-deer/v1/lod0.glb --output assets/creatures/deer-source.glb
+          npm install --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
+          node --input-type=module <<'NODE'
+          import { NodeIO } from '@gltf-transform/core';
+          import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+          import { dequantize } from '@gltf-transform/functions';
+          import { MeshoptDecoder } from 'meshoptimizer';
+          await MeshoptDecoder.ready;
+          const io = new NodeIO()
+            .registerExtensions(ALL_EXTENSIONS)
+            .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+          const document = await io.read('assets/creatures/deer-source.glb');
+          await document.transform(dequantize());
+          await io.write('assets/creatures/deer.glb', document);
+          NODE
           file assets/creatures/deer.glb
           test -s assets/creatures/deer.glb
 
