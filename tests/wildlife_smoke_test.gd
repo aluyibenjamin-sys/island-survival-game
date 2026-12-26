@@ -9,8 +9,8 @@ func _run_wildlife_test() -> void:
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	var deer: Array[Node] = []
-	var wolves: Array[Node] = []
+	var deer: Array = []
+	var wolves: Array = []
 	for node in scene.get_children():
 		if node.is_in_group("prey_animals"):
 			deer.append(node)
@@ -24,31 +24,31 @@ func _run_wildlife_test() -> void:
 		assert(animal.animation_names.has("Idle"), "Deer idle clip missing")
 		assert(animal.animation_names.has("Walk"), "Deer walk clip missing")
 		assert(animal.animation_names.has("Trot"), "Deer trot clip missing")
-	var player: Node = scene.get_node("Player")
 	deer[0].set_thermal_vision(true)
 	assert(deer[0].thermal_outline_active, "Nearby deer should appear in thermal vision")
 	deer[0].hear_noise(deer[0].global_position + Vector3(0.0, 0.0, 1.0), 12.0)
 	assert(deer[0].flee_timer > 0.0, "Deer did not flee from nearby noise")
-	var hunted_prey: Node = wolves[0]._find_nearest_prey()
+	var hunted_prey: Variant = wolves[0]._find_nearest_prey()
 	assert(hunted_prey != null, "Wolves should detect nearby deer as prey")
-	var deer_health: float = hunted_prey.health
+	var deer_health := float(hunted_prey.get("health"))
 	wolves[0].global_position = hunted_prey.global_position + Vector3(0.0, 0.0, 1.0)
 	wolves[0].attack_cooldown = 0.0
 	wolves[0].attack_animation_time = 0.0
 	wolves[0].investigation_timer = 0.0
 	wolves[0].flee_timer = 0.0
 	wolves[0]._physics_process(0.016)
-	assert(hunted_prey.health < deer_health, "Wolf did not attack nearby deer")
-	var wolf_id: String = wolves[0].wolf_id
+	assert(float(hunted_prey.get("health")) < deer_health, "Wolf did not attack nearby deer")
+	var wolf_id := str(wolves[0].get("wolf_id"))
+	var wolf_script = load("res://scripts/wolf_enemy.gd")
 	wolves[0].take_damage(100.0)
-	assert(wolves[0].get_script().was_killed(wolf_id), "Wolf death should start its recovery timer")
+	assert(wolf_script.was_killed(wolf_id), "Wolf death should start its recovery timer")
 	wolves[0].queue_free()
 	await process_frame
 	var state := ConfigFile.new()
 	assert(state.load("user://world_state.cfg") == OK, "Wolf recovery state was not saved")
 	state.set_value("wolf_respawn_at", wolf_id, Time.get_unix_time_from_system() - 1.0)
 	state.save("user://world_state.cfg")
-	assert(not wolves[0].get_script().was_killed(wolf_id), "Wolf should be eligible after its two-day recovery period")
+	assert(not wolf_script.was_killed(wolf_id), "Wolf should be eligible after its two-day recovery period")
 	scene._try_respawn_wolves()
 	assert(scene.get_node_or_null(wolf_id) != null, "Wolf pack member did not return after recovery")
 	if FileAccess.file_exists("user://world_state.cfg"):
