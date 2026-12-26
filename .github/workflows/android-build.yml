@@ -90,6 +90,15 @@ jobs:
           file assets/creatures/wolf.glb
           test -s assets/creatures/wolf.glb
 
+      - name: Download animated roe deer wildlife
+        run: |
+          mkdir -p assets/creatures
+          curl --fail --location --retry 3 --retry-delay 2 \\
+            https://tevy.dev/models/roe-deer/v1/lod0.glb \\
+            --output assets/creatures/deer.glb
+          file assets/creatures/deer.glb
+          test -s assets/creatures/deer.glb
+
       - name: Download matching humanoid weapon animations
         run: |
           mkdir -p assets/animations
