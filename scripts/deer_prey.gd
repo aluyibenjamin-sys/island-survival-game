@@ -99,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	flee_timer = maxf(0.0, flee_timer - delta)
 	var danger_position := _find_danger()
 	if danger_position != null:
-		var danger_distance := global_position.distance_to(danger_position)
+		var danger_distance := global_position.distance_to(danger_position.global_position)
 		if danger_distance < 13.0:
 			_flee_from(danger_position)
 	var direction := Vector3.ZERO
