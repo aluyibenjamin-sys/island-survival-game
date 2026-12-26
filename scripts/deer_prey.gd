@@ -37,15 +37,16 @@ func _ready() -> void:
 				animation_player = visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
 				assert(animation_player != null, "Deer GLB did not import an AnimationPlayer")
 				for clip in animation_player.get_animation_list():
-					var lower := clip.to_lower()
+					var clip_name := str(clip)
+					var lower := clip_name.to_lower()
 					if lower.contains("idle"):
-						animation_names["Idle"] = clip
+						animation_names["Idle"] = clip_name
 					elif lower.contains("graze"):
-						animation_names["Graze"] = clip
+						animation_names["Graze"] = clip_name
 					elif lower.contains("walk"):
-						animation_names["Walk"] = clip
+						animation_names["Walk"] = clip_name
 					elif lower.contains("trot") or lower.contains("run"):
-						animation_names["Trot"] = clip
+						animation_names["Trot"] = clip_name
 				assert(animation_names.has("Idle") and animation_names.has("Walk") and animation_names.has("Trot"), "Deer needs Idle, Walk and Trot animations")
 				_create_thermal_outline(visual)
 	patrol_origin = global_position
