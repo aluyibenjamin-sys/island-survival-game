@@ -144,12 +144,25 @@ func _play_animation(animation_name: String, restart: bool = false) -> void:
 	animation_player.play(animation_name)
 	active_animation = animation_name
 
+static func was_killed(id: String) -> bool:
+	var state := ConfigFile.new()
+	if state.load("user://world_state.cfg") != OK:
+		return false
+	return bool(state.get_value("killed_wolves", id, false))
+
+func _save_death() -> void:
+	var state := ConfigFile.new()
+	state.load("user://world_state.cfg")
+	state.set_value("killed_wolves", wolf_id, true)
+	state.save("user://world_state.cfg")
+
 func take_damage(amount: float) -> void:
 	if dead:
 		return
 	health = maxf(0.0, health - amount)
 	if health <= 0.0:
 		dead = true
+		_save_death()
 		collision_layer = 0
 		collision_mask = 0
 		velocity = Vector3.ZERO
