@@ -32,7 +32,7 @@ func _run_shelter_test() -> void:
 	player._load_from_path(save_path)
 	assert(player.shelter_positions.size() == 1, "Shelter was not saved in the slot")
 	assert(player.shelter_nodes.size() == 1, "Shelter was not restored from the slot")
-	var trees := island.get_tree().get_nodes_in_group("harvestable_trees")
+	var trees: Array = island.get_tree().get_nodes_in_group("harvestable_trees")
 	assert(not trees.is_empty(), "No harvestable trees were created")
 	var tree: Node = trees[0]
 	var wood_before: int = player.inventory.get("wood", 0)
@@ -44,7 +44,7 @@ func _run_shelter_test() -> void:
 	assert(player.inventory.get("fiber", 0) == fiber_before + 1, "Tree did not grant 1 fiber")
 	assert(bool(tree.get("depleted")), "Tree did not enter depleted state")
 	assert(load("res://scripts/harvestable_tree.gd").was_harvested(tree.get("tree_id")), "Harvested tree state was not persisted")
-	var rocks := island.get_tree().get_nodes_in_group("mineable_rocks")
+	var rocks: Array = island.get_tree().get_nodes_in_group("mineable_rocks")
 	assert(not rocks.is_empty(), "No mineable rocks were created")
 	var rock: Node = rocks[0]
 	var stone_before: int = player.inventory.get("stone", 0)
