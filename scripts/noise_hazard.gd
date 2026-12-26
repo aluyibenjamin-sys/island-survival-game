@@ -71,6 +71,10 @@ func _on_warning_exited(body: Node3D) -> void:
 func _on_tripwire_entered(body: Node3D) -> void:
 	if triggered or not body.is_in_group("player"):
 		return
+	if bool(body.get("crouching")):
+		if body.has_method("show_status"):
+			body.show_status("YOU CAREFULLY STEPPED OVER THE BRANCHES")
+			return
 	triggered = true
 	tripwire.monitoring = false
 	if body.has_method("show_status"):
