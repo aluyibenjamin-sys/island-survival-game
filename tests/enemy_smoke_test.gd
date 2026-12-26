@@ -6,7 +6,6 @@ func _initialize() -> void:
 func _run_enemy_test() -> void:
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
-	await process_frame
 	var wolves: Array[Node] = []
 	for node in scene.get_children():
 		if node.get_script() != null and node.get_script().resource_path == "res://scripts/wolf_enemy.gd":
@@ -20,6 +19,7 @@ func _run_enemy_test() -> void:
 		for clip_name in ["Idle", "Walk", "Run", "Attack", "Die"]:
 			assert(animation.has_animation(clip_name), "Wolf animation missing: " + clip_name)
 		assert(animation.current_animation == "Idle", "Wolf did not start in idle")
+	await process_frame
 	scene.emit_noise(Vector3(-16.0, 0.0, -13.0), 30.0)
 	for wolf in wolves:
 		assert(wolf.investigation_timer > 0.0, "Nearby wolf did not investigate a loud noise")
