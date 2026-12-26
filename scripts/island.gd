@@ -369,8 +369,8 @@ func _add_pickup(pos: Vector3, kind: String, quantity: int, stable_id: String) -
 	shape_node.shape = shape
 	pickup.add_child(shape_node)
 	var visual := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.48
+	var mesh: Mesh = SphereMesh.new()
+	(mesh as SphereMesh).radius = 0.48
 	mesh.height = 0.85
 	visual.mesh = mesh
 	var material := StandardMaterial3D.new()
