@@ -7,7 +7,7 @@ func _run_thermal_test() -> void:
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	var player: Node = scene.get_node("Player")
+	var player: Variant = scene.get_node("Player")
 	assert(not player.has_thermal_goggles, "Thermal goggles should not be unlocked at the start")
 	var cache_found := false
 	for node in scene.get_children():
