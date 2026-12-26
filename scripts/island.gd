@@ -125,6 +125,16 @@ func _add_wolf(pos: Vector3, target_node: Node3D, wolf_id: String) -> void:
 	wolf.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
 	add_child(wolf)
 
+func emit_noise(noise_position: Vector3, loudness: float) -> void:
+	for node in get_children():
+		if node.has_method("hear_noise"):
+			node.hear_noise(noise_position, loudness)
+
+func alert_pack_flee(death_position: Vector3, dead_wolf: Node) -> void:
+	for node in get_children():
+		if node != dead_wolf and node.has_method("flee_from_pack_death"):
+			node.flee_from_pack_death(death_position)
+
 func spawn_wolf_meat(pos: Vector3, stable_id: String) -> void:
 	_add_pickup(pos, "meat", 1, stable_id)
 
