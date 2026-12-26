@@ -7,6 +7,7 @@ var sun: DirectionalLight3D
 var world_environment: Environment
 @export var day_cycle_seconds := 720.0
 var day_phase := 0.22
+var wolf_respawn_check_clock := 0.0
 
 func _ready() -> void:
 	_build_world()
@@ -20,6 +21,10 @@ func _process(delta: float) -> void:
 	var night_color := Color(0.045, 0.075, 0.13)
 	var day_color := Color(0.48, 0.56, 0.58)
 	world_environment.ambient_light_color = night_color.lerp(day_color, clampf(daylight * 0.85 + 0.2, 0.0, 1.0))
+	wolf_respawn_check_clock += delta
+	if wolf_respawn_check_clock >= 5.0:
+		wolf_respawn_check_clock = 0.0
+		_try_respawn_wolves()
 
 func advance_to_morning() -> void:
 	day_phase = 0.22
@@ -138,10 +143,22 @@ func _add_wolf(pos: Vector3, target_node: Node3D, wolf_id: String) -> void:
 		return
 	var wolf := CharacterBody3D.new()
 	wolf.set_script(wolf_script)
+	wolf.name = wolf_id
 	wolf.set("target", target_node)
 	wolf.set("wolf_id", wolf_id)
 	wolf.position = Vector3(pos.x, _height_at(pos.x, pos.z, terrain_noise), pos.z)
 	add_child(wolf)
+
+func _try_respawn_wolves() -> void:
+	var target_node := get_node_or_null("Player") as Node3D
+	var wolf_spawns := [
+		{"id": "forest_wolf_01", "position": Vector3(-16.0, 0.0, -13.0)},
+		{"id": "forest_wolf_02", "position": Vector3(-19.0, 0.0, -10.0)},
+		{"id": "forest_wolf_03", "position": Vector3(-13.0, 0.0, -17.0)}
+	]
+	for spawn in wolf_spawns:
+		if get_node_or_null(spawn["id"]) == null:
+			_add_wolf(spawn["position"], target_node, spawn["id"])
 
 func _add_deer(pos: Vector3, deer_id: String) -> void:
 	var deer := CharacterBody3D.new()
