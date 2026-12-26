@@ -21,7 +21,7 @@ var gravity := 18.0
 func _ready() -> void:
 	add_to_group("prey_animals")
 	collision_layer = 8
-	collision_mask = 1
+	collision_mask = 3
 	_create_collision()
 	var model_path := "res://assets/creatures/deer.glb"
 	if ResourceLoader.exists(model_path):
