@@ -212,7 +212,8 @@ func alert_pack_flee(death_position: Vector3, dead_wolf: Node) -> void:
 			node.flee_from_pack_death(death_position)
 
 func spawn_wolf_meat(pos: Vector3, stable_id: String) -> void:
-	_add_pickup(pos, "meat", 1, stable_id)
+	var generation := floori(world_elapsed_seconds / 1440.0)
+	_add_pickup(pos, "meat", 1, stable_id + "_%d" % generation)
 
 func spawn_deer_meat(pos: Vector3, stable_id: String) -> void:
 	var generation := floori(world_elapsed_seconds / 2160.0)
