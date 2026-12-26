@@ -74,6 +74,7 @@ func _build_world() -> void:
 	_add_noise_hazard(Vector3(7.0, 0.0, -15.0), "forest_branch_03")
 	_add_noise_hazard(Vector3(15.0, 0.0, 6.0), "forest_branch_04")
 	_add_noise_hazard(Vector3(-5.0, 0.0, 18.0), "forest_branch_05")
+	_add_pickup(Vector3(-25.0, 0.0, -4.0), "thermal_goggles", 1, "thermal_goggles_cache")
 	_add_pickup(Vector3(-1.5, 0.0, 5.0), "wood", 2, "beach_wood")
 	_add_pickup(Vector3(1.0, 0.0, 3.0), "stone", 2, "beach_stone")
 	_add_pickup(Vector3(2.8, 0.0, 6.0), "fiber", 3, "beach_fiber")
@@ -211,7 +212,7 @@ func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
 	if rock_script.was_mined(rock_id):
 		return
 	var rock := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
+	var mesh: Mesh = SphereMesh.new()
 	mesh.radius = 1.0
 	mesh.height = 1.8
 	rock.mesh = mesh
@@ -327,6 +328,15 @@ func _add_pickup(pos: Vector3, kind: String, quantity: int, stable_id: String) -
 		"meat":
 			material.albedo_color = Color(0.43, 0.12, 0.085)
 			visual.scale = Vector3(1.0, 0.45, 0.72)
+		"thermal_goggles":
+			var equipment_case := BoxMesh.new()
+			equipment_case.size = Vector3(0.9, 0.42, 0.58)
+			mesh = equipment_case
+			material.albedo_color = Color(0.035, 0.09, 0.12)
+			material.emission_enabled = true
+			material.emission = Color(0.02, 0.34, 0.48)
+			material.emission_energy_multiplier = 0.65
+			visual.scale = Vector3.ONE
 	visual.material_override = material
 	pickup.add_child(visual)
 	add_child(pickup)
