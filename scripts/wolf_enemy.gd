@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 		if distance <= detection_range:
 			if distance > attack_range:
 				move_direction = to_target.normalized()
-				current_speed = move_speed if distance > 7.0 else move_speed * 0.7
+				current_speed = move_speed * 1.9 if active_target.is_in_group("prey_animals") else (move_speed if distance > 7.0 else move_speed * 0.7)
 				animation_name = "Run" if distance > 7.0 else "Walk"
 			elif attack_animation_time > 0.0:
 				animation_name = "Attack"
