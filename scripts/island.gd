@@ -180,6 +180,10 @@ func _add_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> 
 	surface.add_vertex(c)
 
 func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
+	var rock_id := "rock_%.1f_%.1f" % [pos.x, pos.z]
+	var rock_script = load("res://scripts/harvestable_rock.gd")
+	if rock_script.was_mined(rock_id):
+		return
 	var rock := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
@@ -200,6 +204,11 @@ func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
 	rock_shape.radius = maxf(scale_value.x, maxf(scale_value.y, scale_value.z)) * 0.82
 	rock_collision.shape = rock_shape
 	rock_body.add_child(rock_collision)
+	rock_body.set_script(rock_script)
+	rock_body.collision_layer = 2
+	rock_body.add_to_group("mineable_rocks")
+	rock_body.set("rock_id", rock_id)
+	rock_body.set("rock_visual", rock)
 	add_child(rock_body)
 
 func _add_tree(pos: Vector3) -> void:
