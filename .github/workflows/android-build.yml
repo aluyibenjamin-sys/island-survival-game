@@ -100,11 +100,12 @@ jobs:
           import { NodeIO } from '@gltf-transform/core';
           import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
           import { dequantize } from '@gltf-transform/functions';
-          import { MeshoptDecoder } from 'meshoptimizer';
+          import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
           await MeshoptDecoder.ready;
+          await MeshoptEncoder.ready;
           const io = new NodeIO()
             .registerExtensions(ALL_EXTENSIONS)
-            .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+            .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
           const document = await io.read('assets/creatures/deer-source.glb');
           await document.transform(dequantize());
           await io.write('assets/creatures/deer.glb', document);
