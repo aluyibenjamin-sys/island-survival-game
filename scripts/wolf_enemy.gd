@@ -216,6 +216,5 @@ func take_damage(amount: float) -> void:
 		velocity = Vector3.ZERO
 		death_timer = 2.2
 		_play_animation("Die", true)
-		var island := get_parent()
 		if island != null and island.has_method("spawn_wolf_meat"):
 			island.spawn_wolf_meat(global_position, wolf_id + "_meat")
