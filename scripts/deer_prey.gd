@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 @export var deer_id := "island_deer"
 @export var move_speed := 1.35
+const DEER_RESPAWN_SECONDS := 2160.0
 var animation_player: AnimationPlayer
 var animation_names := {}
 var patrol_rng := RandomNumberGenerator.new()
@@ -180,12 +181,35 @@ func _play_animation(name: String) -> void:
 	if clip != "" and animation_player.current_animation != clip:
 		animation_player.play(clip)
 
+static func was_killed(id: String) -> bool:
+	var state := ConfigFile.new()
+	if state.load("user://world_state.cfg") != OK or not bool(state.get_value("killed_deer", id, false)):
+		return false
+	var respawn_at := float(state.get_value("deer_respawn_at", id, 0.0))
+	var world_elapsed := float(state.get_value("world", "elapsed_seconds", 0.0))
+	if world_elapsed >= respawn_at:
+		state.set_value("killed_deer", id, false)
+		state.erase_section_key("deer_respawn_at", id)
+		state.save("user://world_state.cfg")
+		return false
+	return true
+
+func _save_death() -> void:
+	var state := ConfigFile.new()
+	state.load("user://world_state.cfg")
+	var island := get_parent()
+	var world_elapsed := float(island.get("world_elapsed_seconds")) if island != null else 0.0
+	state.set_value("killed_deer", deer_id, true)
+	state.set_value("deer_respawn_at", deer_id, world_elapsed + DEER_RESPAWN_SECONDS)
+	state.save("user://world_state.cfg")
+
 func take_damage(amount: float) -> void:
 	if dead:
 		return
 	health = maxf(0.0, health - amount)
 	if health <= 0.0:
 		dead = true
+		_save_death()
 		collision_layer = 0
 		collision_mask = 0
 		velocity = Vector3.ZERO
