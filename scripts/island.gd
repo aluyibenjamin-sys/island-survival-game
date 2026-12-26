@@ -116,6 +116,8 @@ func _build_world() -> void:
 
 func _add_wolf(pos: Vector3, target_node: Node3D, wolf_id: String) -> void:
 	var wolf_script = load("res://scripts/wolf_enemy.gd")
+	if wolf_script.was_killed(wolf_id):
+		return
 	var wolf := CharacterBody3D.new()
 	wolf.set_script(wolf_script)
 	wolf.set("target", target_node)
