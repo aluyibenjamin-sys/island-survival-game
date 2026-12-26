@@ -27,6 +27,7 @@ var thermal_vision_enabled := false
 var thermal_outline_active := false
 
 func _ready() -> void:
+	add_to_group("predators")
 	collision_layer = 4
 	collision_mask = 1
 	_create_collision()
@@ -93,6 +94,13 @@ func _physics_process(delta: float) -> void:
 	investigation_timer = maxf(0.0, investigation_timer - delta)
 	flee_timer = maxf(0.0, flee_timer - delta)
 	attack_animation_time = maxf(0.0, attack_animation_time - delta)
+	var active_target: Node3D = target
+	var prey_target := _find_nearest_prey()
+	if prey_target != null:
+		var prey_distance := global_position.distance_to(prey_target.global_position)
+		var player_distance := global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else INF
+		if prey_distance <= 16.0 and (player_distance > detection_range or prey_distance + 2.0 < player_distance):
+			active_target = prey_target
 	var move_direction := Vector3.ZERO
 	var current_speed := 1.15
 	var animation_name := "Idle"
@@ -112,8 +120,8 @@ func _physics_process(delta: float) -> void:
 			animation_name = "Walk"
 		else:
 			animation_name = "Idle"
-	elif target != null and is_instance_valid(target):
-		var to_target := target.global_position - global_position
+	elif active_target != null and is_instance_valid(active_target):
+		var to_target := active_target.global_position - global_position
 		to_target.y = 0.0
 		var distance := to_target.length()
 		if distance <= detection_range:
@@ -129,8 +137,8 @@ func _physics_process(delta: float) -> void:
 					attack_animation_time = 1.1
 					animation_name = "Attack"
 					_play_animation("Attack", true)
-					if target.has_method("take_damage"):
-						target.take_damage(attack_damage)
+					if active_target.has_method("take_damage"):
+						active_target.take_damage(attack_damage)
 				else:
 					animation_name = "Idle"
 		else:
@@ -155,6 +163,18 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if animation_name != "Attack" or attack_animation_time > 0.0:
 		_play_animation(animation_name)
+
+func _find_nearest_prey() -> Node3D:
+	var nearest: Node3D
+	var nearest_distance := 16.0
+	for animal in get_tree().get_nodes_in_group("prey_animals"):
+		if not is_instance_valid(animal) or bool(animal.get("dead")):
+			continue
+		var distance := global_position.distance_to(animal.global_position)
+		if distance < nearest_distance:
+			nearest = animal as Node3D
+			nearest_distance = distance
+	return nearest
 
 func _patrol_direction() -> Vector3:
 	var to_patrol := patrol_target - global_position
@@ -234,7 +254,7 @@ func _create_thermal_outline() -> void:
 
 func set_thermal_vision(enabled: bool) -> void:
 	thermal_vision_enabled = enabled
-	var in_range := enabled and target != null and global_position.distance_to(target.global_position) <= 24.0
+	var in_range := enabled and target != null and global_position.distance_to(target.global_position) <= 32.0
 	_apply_thermal_outline(in_range)
 
 func _apply_thermal_outline(enabled: bool) -> void:
