@@ -7,6 +7,9 @@ var warning_player: Node3D
 var branch_visual: Node3D
 var warning_shape: CollisionShape3D
 var tripwire: Area3D
+var outline_material: ShaderMaterial
+var outlined_sticks: Array[MeshInstance3D] = []
+var outline_range := 1.6
 
 func _ready() -> void:
 	collision_layer = 0
@@ -33,6 +36,13 @@ func _ready() -> void:
 	tripwire.body_entered.connect(_on_tripwire_entered)
 	add_child(tripwire)
 
+func _process(_delta: float) -> void:
+	var show_outline := is_instance_valid(warning_player) and global_position.distance_to(warning_player.global_position) <= outline_range
+	for stick in outlined_sticks:
+		if is_instance_valid(stick) and stick.material_override is StandardMaterial3D:
+			var wood_material := stick.material_override as StandardMaterial3D
+			wood_material.next_pass = outline_material if show_outline else null
+
 func _create_branch_visual() -> void:
 	branch_visual = Node3D.new()
 	branch_visual.name = "MarkedBranches"
@@ -42,8 +52,8 @@ func _create_branch_visual() -> void:
 	wood.roughness = 1.0
 	var outline_shader := Shader.new()
 	outline_shader.code = "shader_type spatial; render_mode unshaded, cull_front, depth_draw_never; void vertex() { VERTEX += NORMAL * 0.045; } void fragment() { ALBEDO = vec3(0.94, 0.98, 1.0); }"
-	var outline := ShaderMaterial.new()
-	outline.shader = outline_shader
+	outline_material = ShaderMaterial.new()
+	outline_material.shader = outline_shader
 	for index in range(3):
 		var stick := MeshInstance3D.new()
 		var mesh := CapsuleMesh.new()
@@ -54,7 +64,8 @@ func _create_branch_visual() -> void:
 		stick.rotation.y = float(index) * 0.82
 		stick.position.y = 0.06 + float(index) * 0.018
 		stick.material_override = wood
-		stick.material_override.next_pass = outline
+		stick.material_override.next_pass = null
+		outlined_sticks.append(stick)
 		branch_visual.add_child(stick)
 
 func _on_warning_entered(body: Node3D) -> void:
