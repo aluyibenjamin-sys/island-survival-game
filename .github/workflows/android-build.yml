@@ -108,8 +108,14 @@ jobs:
             .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
           const document = await io.read('assets/creatures/deer-source.glb');
           await document.transform(dequantize());
+          for (const extension of document.getRoot().listExtensionsUsed()) {
+            if (['EXT_meshopt_compression', 'KHR_mesh_quantization'].includes(extension.extensionName)) {
+              extension.dispose();
+            }
+          }
           await io.write('assets/creatures/deer.glb', document);
           NODE
+          rm assets/creatures/deer-source.glb
           file assets/creatures/deer.glb
           test -s assets/creatures/deer.glb
 
