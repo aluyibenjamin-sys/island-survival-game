@@ -23,13 +23,12 @@ func _run_thermal_test() -> void:
 	assert(not player.thermal_button.disabled, "Thermal button should unlock after collection")
 	player._toggle_thermal_vision()
 	assert(player.thermal_vision_active, "Thermal vision did not switch on")
-	var wolves := 0
-	for node in scene.get_children():
-		if node.has_method("set_thermal_vision"):
-			wolves += 1
-			assert(node.thermal_outline_material != null, "Wolf thermal outline material missing")
-			assert(node.thermal_outline_active, "Wolf within thermal range should show its heat signature")
-	assert(wolves == 3, "Expected three wolves to receive thermal vision")
+	var wolves := get_nodes_in_group("predators")
+	assert(wolves.size() == 3, "Expected three living wolves in the predator group; found %d" % wolves.size())
+	for node in wolves:
+		assert(node.has_method("set_thermal_vision"), "Predator is missing thermal-vision support")
+		assert(node.thermal_outline_material != null, "Wolf thermal outline material missing")
+		assert(node.thermal_outline_active, "Wolf within thermal range should show its heat signature")
 	player.thermal_charge = 1.0
 	player._process(2.0)
 	assert(not player.thermal_vision_active, "Thermal vision should shut off when its battery is empty")
