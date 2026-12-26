@@ -4,6 +4,8 @@ func _initialize() -> void:
 	call_deferred("_run_thermal_test")
 
 func _run_thermal_test() -> void:
+	if FileAccess.file_exists("user://world_state.cfg"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://world_state.cfg"))
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -32,4 +34,6 @@ func _run_thermal_test() -> void:
 	player._process(2.0)
 	assert(not player.thermal_vision_active, "Thermal vision should shut off when its battery is empty")
 	print("THERMAL GOGGLES UNLOCK, WOLF HEAT SIGNATURES AND BATTERY TEST PASSED")
+	if FileAccess.file_exists("user://world_state.cfg"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://world_state.cfg"))
 	quit()
