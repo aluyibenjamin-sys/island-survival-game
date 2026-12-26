@@ -143,7 +143,7 @@ func _make_camera() -> void:
 	ray.enabled = true
 	ray.collide_with_areas = true
 	ray.collide_with_bodies = true
-	ray.collision_mask = 6
+	ray.collision_mask = 14
 	camera.add_child(ray)
 
 func _make_mobile_controls() -> void:
