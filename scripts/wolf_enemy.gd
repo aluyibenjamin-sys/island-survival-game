@@ -18,6 +18,10 @@ var health := 100.0
 var dead := false
 var death_timer := 0.0
 var gravity := 18.0
+var investigation_target := Vector3.ZERO
+var investigation_timer := 0.0
+var flee_target := Vector3.ZERO
+var flee_timer := 0.0
 
 func _ready() -> void:
 	collision_layer = 4
@@ -79,12 +83,29 @@ func _physics_process(delta: float) -> void:
 		return
 
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	investigation_timer = maxf(0.0, investigation_timer - delta)
+	flee_timer = maxf(0.0, flee_timer - delta)
 	attack_animation_time = maxf(0.0, attack_animation_time - delta)
 	var move_direction := Vector3.ZERO
 	var current_speed := 1.15
 	var animation_name := "Idle"
 
-	if target != null and is_instance_valid(target):
+	if flee_timer > 0.0:
+		var away := global_position.direction_to(flee_target)
+		away.y = 0.0
+		move_direction = away.normalized()
+		current_speed = move_speed * 1.45
+		animation_name = "Run"
+	elif investigation_timer > 0.0:
+		var to_noise := investigation_target - global_position
+		to_noise.y = 0.0
+		if to_noise.length() > 1.8:
+			move_direction = to_noise.normalized()
+			current_speed = move_speed * 0.8
+			animation_name = "Walk"
+		else:
+			animation_name = "Idle"
+	elif target != null and is_instance_valid(target):
 		var to_target := target.global_position - global_position
 		to_target.y = 0.0
 		var distance := to_target.length()
@@ -144,6 +165,30 @@ func _play_animation(animation_name: String, restart: bool = false) -> void:
 	animation_player.play(animation_name)
 	active_animation = animation_name
 
+func hear_noise(noise_position: Vector3, loudness: float) -> void:
+	if dead or global_position.distance_to(noise_position) > loudness:
+		return
+	investigation_target = noise_position
+	investigation_timer = 5.5
+	if target != null and is_instance_valid(target):
+		if global_position.distance_to(target.global_position) > detection_range:
+			if target.has_method("show_status"):
+				target.show_status("A WOLF HEARD SOMETHING NEARBY")
+
+func flee_from_pack_death(death_position: Vector3) -> void:
+	if dead:
+		return
+	var distance := global_position.distance_to(death_position)
+	if distance > 22.0:
+		return
+	var away := global_position - death_position
+	away.y = 0.0
+	if away.length() < 0.1:
+		away = Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
+	flee_target = global_position + away.normalized() * 14.0
+	flee_timer = 6.0
+	investigation_timer = 0.0
+
 static func was_killed(id: String) -> bool:
 	var state := ConfigFile.new()
 	if state.load("user://world_state.cfg") != OK:
@@ -163,6 +208,9 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		dead = true
 		_save_death()
+		var island := get_parent()
+		if island != null and island.has_method("alert_pack_flee"):
+			island.alert_pack_flee(global_position, self)
 		collision_layer = 0
 		collision_mask = 0
 		velocity = Vector3.ZERO
