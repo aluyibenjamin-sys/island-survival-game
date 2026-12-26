@@ -10,6 +10,7 @@ func interact(player: Node) -> void:
 	if depleted or not is_instance_valid(player):
 		return
 	hits_remaining -= 1
+	_hit_feedback()
 	if hits_remaining > 0:
 		if player.has_method("show_status"):
 			player.show_status("CHOPPING TREE — %d MORE HITS" % hits_remaining)
@@ -44,3 +45,10 @@ static func was_harvested(id: String) -> bool:
 	if state.load("user://world_state.cfg") != OK:
 		return false
 	return bool(state.get_value("harvested_trees", id, false))
+
+func _hit_feedback() -> void:
+	if not is_instance_valid(trunk_visual):
+		return
+	var tween := create_tween()
+	tween.tween_property(trunk_visual, "rotation_degrees", Vector3(0, 0, 4.0), 0.045)
+	tween.tween_property(trunk_visual, "rotation_degrees", Vector3.ZERO, 0.075)
