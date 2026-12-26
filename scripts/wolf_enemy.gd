@@ -221,7 +221,7 @@ static func was_killed(id: String) -> bool:
 	var state := ConfigFile.new()
 	if state.load("user://world_state.cfg") != OK or not bool(state.get_value("killed_wolves", id, false)):
 		return false
-	var respawn_at := float(state.get_value("wolf_respawn_at", id, INF))
+	var respawn_at := float(state.get_value("wolf_respawn_at", id, 0.0))
 	if Time.get_unix_time_from_system() >= respawn_at:
 		state.set_value("killed_wolves", id, false)
 		state.erase_section_key("wolf_respawn_at", id)
