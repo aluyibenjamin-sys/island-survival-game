@@ -32,6 +32,7 @@ var player_attack_animation_time := 0.0
 var death_label: Label
 
 func _ready() -> void:
+	add_to_group("player")
 	_make_character()
 	_make_camera()
 	_make_mobile_controls()
