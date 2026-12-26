@@ -230,6 +230,8 @@ func _add_tree(pos: Vector3) -> void:
 	trunk_collision.position.y = 2.1
 	tree_body.add_child(trunk_collision)
 	tree_body.set_script(harvest_script)
+	tree_body.collision_layer = 2
+	tree_body.add_to_group("harvestable_trees")
 	tree_body.set("tree_id", tree_id)
 	tree_body.set("trunk_visual", trunk)
 	add_child(tree_body)
