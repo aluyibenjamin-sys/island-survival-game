@@ -26,6 +26,7 @@ jobs:
   android:
     name: Export Android debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out project
         uses: actions/checkout@v4
@@ -116,27 +117,27 @@ jobs:
 
       - name: Test shelter crafting, rest and save recovery
         run: |
-          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/shelter_smoke_test.gd
+          timeout 90s "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/shelter_smoke_test.gd
 
       - name: Test rigged survivor, animations and camera modes
         run: |
-          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/character_smoke_test.gd
+          timeout 90s "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/character_smoke_test.gd
 
       - name: Test animated wolf enemies and combat death
         run: |
-          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/enemy_smoke_test.gd
+          timeout 90s "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/enemy_smoke_test.gd
 
       - name: Test deer wildlife, predator hunting and pack recovery
         run: |
-          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/wildlife_smoke_test.gd
+          timeout 90s "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/wildlife_smoke_test.gd
 
       - name: Test marked branch hazards and crouch avoidance
         run: |
-          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/hazard_smoke_test.gd
+          timeout 90s "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/hazard_smoke_test.gd
 
       - name: Test thermal goggles, wolf heat signatures and battery
         run: |
-          "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/thermal_vision_smoke_test.gd
+          timeout 90s "$HOME/.local/share/godot/Godot_v4.3-stable_linux.x86_64" --headless --path . --script res://tests/thermal_vision_smoke_test.gd
 
       - name: Export Android APK
         env:
