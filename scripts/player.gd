@@ -14,6 +14,7 @@ var stamina := 100.0
 var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0, "meat": 0, "spears": 0}
 var survival_clock := 0.0
 var footstep_noise_clock := 0.0
+var crouching := false
 var sprinting := false
 var hud_label: Label
 var inventory_label: Label
@@ -150,6 +151,16 @@ func _make_mobile_controls() -> void:
 	toggle.size = Vector2(120, 54)
 	toggle.pressed.connect(_toggle_camera)
 	layer.add_child(toggle)
+
+	var crouch_button := Button.new()
+	crouch_button.text = "CROUCH: OFF"
+	crouch_button.position = Vector2(156, 24)
+	crouch_button.size = Vector2(132, 54)
+	crouch_button.pressed.connect(func():
+		crouching = not crouching
+		crouch_button.text = "CROUCH: ON" if crouching else "CROUCH: OFF"
+	)
+	layer.add_child(crouch_button)
 
 	var hint := Label.new()
 	hint.text = "drag right side to look"
@@ -333,8 +344,8 @@ func _physics_process(delta: float) -> void:
 	var direction := camera_pivot.global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)
 	direction.y = 0
 	direction = direction.normalized()
-	var current_speed := move_speed
-	var sprint_active := sprinting or Input.is_key_pressed(KEY_SHIFT)
+	var current_speed := move_speed * (0.48 if crouching else 1.0)
+	var sprint_active := not crouching and (sprinting or Input.is_key_pressed(KEY_SHIFT))
 	if sprint_active and input_vector.length() > 0.1:
 		footstep_noise_clock += delta
 		if footstep_noise_clock >= 1.8:
