@@ -30,7 +30,7 @@ var thermal_outline_active := false
 func _ready() -> void:
 	add_to_group("predators")
 	collision_layer = 4
-	collision_mask = 1
+	collision_mask = 3
 	_create_collision()
 	var model_path := "res://assets/creatures/wolf.glb"
 	if ResourceLoader.exists(model_path):
