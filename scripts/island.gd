@@ -203,6 +203,10 @@ func _add_rock(pos: Vector3, scale_value: Vector3) -> void:
 	add_child(rock_body)
 
 func _add_tree(pos: Vector3) -> void:
+	var tree_id := "tree_%.1f_%.1f" % [pos.x, pos.z]
+	var harvest_script = load("res://scripts/harvestable_tree.gd")
+	if harvest_script.was_harvested(tree_id):
+		return
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.22
@@ -225,6 +229,9 @@ func _add_tree(pos: Vector3) -> void:
 	trunk_collision.shape = trunk_shape
 	trunk_collision.position.y = 2.1
 	tree_body.add_child(trunk_collision)
+	tree_body.set_script(harvest_script)
+	tree_body.set("tree_id", tree_id)
+	tree_body.set("trunk_visual", trunk)
 	add_child(tree_body)
 
 	var crown := MeshInstance3D.new()
@@ -237,6 +244,7 @@ func _add_tree(pos: Vector3) -> void:
 	leaves.albedo_color = Color(0.045, 0.105, 0.055)
 	leaves.roughness = 1.0
 	crown.material_override = leaves
+	tree_body.set("crown_visual", crown)
 	add_child(crown)
 
 func _add_pickup(pos: Vector3, kind: String, quantity: int, stable_id: String) -> void:
