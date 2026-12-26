@@ -26,6 +26,7 @@ func _run_thermal_test() -> void:
 		if node.has_method("set_thermal_vision"):
 			wolves += 1
 			assert(node.thermal_outline_material != null, "Wolf thermal outline material missing")
+			assert(node.thermal_outline_active, "Wolf within thermal range should show its heat signature")
 	assert(wolves == 3, "Expected three wolves to receive thermal vision")
 	player.thermal_charge = 1.0
 	player._process(2.0)
