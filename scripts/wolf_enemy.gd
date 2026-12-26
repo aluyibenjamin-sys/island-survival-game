@@ -23,6 +23,8 @@ var investigation_timer := 0.0
 var flee_target := Vector3.ZERO
 var flee_timer := 0.0
 var thermal_outline_material: ShaderMaterial
+var thermal_vision_enabled := false
+var thermal_outline_active := false
 
 func _ready() -> void:
 	collision_layer = 4
@@ -84,6 +86,9 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		return
 
+	var thermal_in_range := thermal_vision_enabled and target != null and global_position.distance_to(target.global_position) <= 24.0
+	if thermal_in_range != thermal_outline_active:
+		_apply_thermal_outline(thermal_in_range)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	investigation_timer = maxf(0.0, investigation_timer - delta)
 	flee_timer = maxf(0.0, flee_timer - delta)
@@ -228,8 +233,14 @@ func _create_thermal_outline() -> void:
 	thermal_outline_material.shader = shader
 
 func set_thermal_vision(enabled: bool) -> void:
+	thermal_vision_enabled = enabled
+	var in_range := enabled and target != null and global_position.distance_to(target.global_position) <= 24.0
+	_apply_thermal_outline(in_range)
+
+func _apply_thermal_outline(enabled: bool) -> void:
 	if thermal_outline_material == null:
 		_create_thermal_outline()
+	thermal_outline_active = enabled
 	for mesh_node in find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := mesh_node as MeshInstance3D
 		if mesh_instance == null or mesh_instance.mesh == null:
