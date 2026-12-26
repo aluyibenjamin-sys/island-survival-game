@@ -13,6 +13,7 @@ var thirst := 100.0
 var stamina := 100.0
 var inventory: Dictionary = {"wood": 0, "stone": 0, "fiber": 0, "berries": 0, "coconuts": 0, "meat": 0, "spears": 0}
 var survival_clock := 0.0
+var footstep_noise_clock := 0.0
 var sprinting := false
 var hud_label: Label
 var inventory_label: Label
@@ -333,6 +334,15 @@ func _physics_process(delta: float) -> void:
 	direction = direction.normalized()
 	var current_speed := move_speed
 	var sprint_active := sprinting or Input.is_key_pressed(KEY_SHIFT)
+	if sprint_active and input_vector.length() > 0.1:
+		footstep_noise_clock += delta
+		if footstep_noise_clock >= 1.8:
+			footstep_noise_clock = 0.0
+			var island := get_parent()
+			if island != null and island.has_method("emit_noise"):
+				island.emit_noise(global_position, 13.0)
+	else:
+		footstep_noise_clock = 0.0
 	if sprint_active and input_vector.length() > 0.1 and stamina > 0.0:
 		current_speed *= 1.65
 		stamina = maxf(0.0, stamina - 20.0 * delta)
@@ -487,6 +497,9 @@ func _try_attack() -> void:
 		return
 	attack_cooldown = 0.55
 	player_attack_animation_time = 1.2
+	var island := get_parent()
+	if island != null and island.has_method("emit_noise"):
+		island.emit_noise(global_position, 23.0)
 	_play_character_animation("SpearThrust")
 	ray.force_raycast_update()
 	if ray.is_colliding():
