@@ -501,6 +501,12 @@ func _try_interact() -> void:
 		var target := ray.get_collider()
 		if target != null and target.has_method("collect"):
 			target.collect(self)
+		elif target != null and target.has_method("interact"):
+			target.interact(self)
+
+func show_status(message: String) -> void:
+	if hud_label != null:
+		hud_label.text = message
 
 func take_damage(amount: float) -> void:
 	if health <= 0.0:
