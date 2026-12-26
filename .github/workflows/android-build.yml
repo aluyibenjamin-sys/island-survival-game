@@ -93,7 +93,7 @@ jobs:
       - name: Download animated roe deer wildlife
         run: |
           mkdir -p assets/creatures
-          curl --fail --location --retry 3 --retry-delay 2 \\
+          curl --fail --location --retry 3 --retry-delay 2 \
             https://tevy.dev/models/roe-deer/v1/lod0.glb \\
             --output assets/creatures/deer.glb
           file assets/creatures/deer.glb
