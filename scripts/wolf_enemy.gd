@@ -22,6 +22,7 @@ var investigation_target := Vector3.ZERO
 var investigation_timer := 0.0
 var flee_target := Vector3.ZERO
 var flee_timer := 0.0
+var thermal_outline_material: ShaderMaterial
 
 func _ready() -> void:
 	collision_layer = 4
@@ -43,6 +44,7 @@ func _ready() -> void:
 			for clip_name in ["Idle", "Walk", "Run", "Attack", "Die"]:
 				assert(animation_player.has_animation(clip_name), "Wolf animation missing: " + clip_name)
 			_tint_wolf(visual)
+			_create_thermal_outline()
 	patrol_origin = global_position
 	patrol_rng.randomize()
 	_choose_patrol_target()
@@ -218,3 +220,21 @@ func take_damage(amount: float) -> void:
 		_play_animation("Die", true)
 		if island != null and island.has_method("spawn_wolf_meat"):
 			island.spawn_wolf_meat(global_position, wolf_id + "_meat")
+
+func _create_thermal_outline() -> void:
+	var shader := Shader.new()
+	shader.code = "shader_type spatial; render_mode unshaded, cull_front; void vertex() { VERTEX += NORMAL * 0.055; } void fragment() { ALBEDO = vec3(1.0, 0.16, 0.025); EMISSION = vec3(1.0, 0.12, 0.01) * 1.6; }"
+	thermal_outline_material = ShaderMaterial.new()
+	thermal_outline_material.shader = shader
+
+func set_thermal_vision(enabled: bool) -> void:
+	if thermal_outline_material == null:
+		_create_thermal_outline()
+	for mesh_node in find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		for surface in range(mesh_instance.mesh.get_surface_count()):
+			var material := mesh_instance.get_active_material(surface)
+			if material is StandardMaterial3D:
+				(material as StandardMaterial3D).next_pass = thermal_outline_material if enabled else null
