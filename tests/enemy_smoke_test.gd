@@ -22,6 +22,12 @@ func _run_enemy_test() -> void:
 		assert(animation.current_animation == "Idle", "Wolf did not start in idle")
 		wolf.take_damage(100.0)
 		assert(wolf.dead, "Wolf death state did not activate")
+		assert(wolf.get_script().was_killed(wolf.wolf_id), "Wolf defeat was not saved")
 		assert(animation.current_animation == "Die", "Wolf death animation did not play")
-	print("ANIMATED WOLF MODEL, AI ENEMY ANIMATIONS AND DEATH TEST PASSED")
+	var restored: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(restored)
+	await process_frame
+	for node in restored.get_children():
+		assert(node.get_script() == null or node.get_script().resource_path != "res://scripts/wolf_enemy.gd", "Defeated wolf respawned after reload")
+	print("ANIMATED WOLF MODEL, AI ENEMY ANIMATIONS, DEATH AND PERSISTENCE TEST PASSED")
 	quit()
