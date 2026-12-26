@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		return
 
-	var thermal_in_range := thermal_vision_enabled and target != null and global_position.distance_to(target.global_position) <= 24.0
+	var thermal_in_range := thermal_vision_enabled and target != null and global_position.distance_to(target.global_position) <= 32.0
 	if thermal_in_range != thermal_outline_active:
 		_apply_thermal_outline(thermal_in_range)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
