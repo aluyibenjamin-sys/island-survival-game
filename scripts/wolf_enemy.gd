@@ -6,6 +6,7 @@ extends CharacterBody3D
 @export var detection_range := 16.0
 @export var attack_range := 1.9
 @export var attack_damage := 11.0
+const WOLF_RESPAWN_SECONDS := 1440.0
 
 var animation_player: AnimationPlayer
 var active_animation := ""
@@ -218,14 +219,21 @@ func flee_from_pack_death(death_position: Vector3) -> void:
 
 static func was_killed(id: String) -> bool:
 	var state := ConfigFile.new()
-	if state.load("user://world_state.cfg") != OK:
+	if state.load("user://world_state.cfg") != OK or not bool(state.get_value("killed_wolves", id, false)):
 		return false
-	return bool(state.get_value("killed_wolves", id, false))
+	var respawn_at := float(state.get_value("wolf_respawn_at", id, INF))
+	if Time.get_unix_time_from_system() >= respawn_at:
+		state.set_value("killed_wolves", id, false)
+		state.erase_section_key("wolf_respawn_at", id)
+		state.save("user://world_state.cfg")
+		return false
+	return true
 
 func _save_death() -> void:
 	var state := ConfigFile.new()
 	state.load("user://world_state.cfg")
 	state.set_value("killed_wolves", wolf_id, true)
+	state.set_value("wolf_respawn_at", wolf_id, Time.get_unix_time_from_system() + WOLF_RESPAWN_SECONDS)
 	state.save("user://world_state.cfg")
 
 func take_damage(amount: float) -> void:
