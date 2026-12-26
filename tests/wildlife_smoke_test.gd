@@ -46,7 +46,8 @@ func _run_wildlife_test() -> void:
 	await process_frame
 	var state := ConfigFile.new()
 	assert(state.load("user://world_state.cfg") == OK, "Wolf recovery state was not saved")
-	state.set_value("wolf_respawn_at", wolf_id, Time.get_unix_time_from_system() - 1.0)
+	var respawn_at := float(state.get_value("wolf_respawn_at", wolf_id, 0.0))
+	state.set_value("world", "elapsed_seconds", respawn_at + 1.0)
 	state.save("user://world_state.cfg")
 	assert(not wolf_script.was_killed(wolf_id), "Wolf should be eligible after its two-day recovery period")
 	scene._try_respawn_wolves()
