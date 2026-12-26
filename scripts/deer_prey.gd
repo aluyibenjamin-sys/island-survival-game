@@ -118,6 +118,7 @@ func _physics_process(delta: float) -> void:
 	elif graze_timer > 0.0:
 		animation = "Graze"
 	else:
+		_choose_patrol_target()
 		graze_timer = patrol_rng.randf_range(2.5, 5.5)
 		animation = "Graze"
 	if direction.length() > 0.1:
