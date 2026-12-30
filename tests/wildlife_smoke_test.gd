@@ -8,7 +8,8 @@ func _run_wildlife_test() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://world_state.cfg"))
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
-	await process_frame
+	for frame in range(8):
+		await process_frame
 	var deer: Array = []
 	var wolves: Array = []
 	for node in scene.get_children():
