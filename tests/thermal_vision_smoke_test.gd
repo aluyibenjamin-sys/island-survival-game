@@ -8,7 +8,8 @@ func _run_thermal_test() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://world_state.cfg"))
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
-	await process_frame
+	for frame in range(8):
+		await process_frame
 	var player: Variant = scene.get_node("Player")
 	assert(not player.has_thermal_goggles, "Thermal goggles should not be unlocked at the start")
 	var cache_found := false
