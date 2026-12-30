@@ -6,6 +6,8 @@ func _initialize() -> void:
 func _run_enemy_test() -> void:
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
+	for frame in range(8):
+		await process_frame
 	var wolves: Array[Node] = []
 	for node in scene.get_children():
 		if node.get_script() != null and node.get_script().resource_path == "res://scripts/wolf_enemy.gd":
