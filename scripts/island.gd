@@ -15,7 +15,7 @@ func _ready() -> void:
 	var saved_world := ConfigFile.new()
 	if saved_world.load("user://world_state.cfg") == OK:
 		world_elapsed_seconds = float(saved_world.get_value("world", "elapsed_seconds", 0.0))
-	_build_world()
+	await _build_world()
 
 func _process(delta: float) -> void:
 	world_elapsed_seconds += delta
@@ -68,10 +68,12 @@ func _build_world() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -28, 0)
 	sun.light_energy = 1.05
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not OS.has_feature("mobile")
 	add_child(sun)
 
 	_create_terrain()
+	# Let the mobile renderer finish terrain and collision setup before loading animated creatures.
+	await get_tree().process_frame
 
 	var ocean := MeshInstance3D.new()
 	var ocean_mesh := PlaneMesh.new()
@@ -142,10 +144,15 @@ func _build_world() -> void:
 
 	var player_target := get_node_or_null("Player") as Node3D
 	_add_wolf(Vector3(-16.0, 0.0, -13.0), player_target, "forest_wolf_01")
+	await get_tree().process_frame
 	_add_wolf(Vector3(-19.0, 0.0, -10.0), player_target, "forest_wolf_02")
+	await get_tree().process_frame
 	_add_wolf(Vector3(-13.0, 0.0, -17.0), player_target, "forest_wolf_03")
+	await get_tree().process_frame
 	_add_deer(Vector3(-23.0, 0.0, -3.0), "forest_deer_01")
+	await get_tree().process_frame
 	_add_deer(Vector3(20.0, 0.0, -17.0), "forest_deer_02")
+	await get_tree().process_frame
 	_add_deer(Vector3(23.0, 0.0, 12.0), "forest_deer_03")
 
 func _add_noise_hazard(pos: Vector3, hazard_id: String) -> void:
