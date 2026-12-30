@@ -23,6 +23,9 @@ func _process(delta: float) -> void:
 	if world_time_save_clock >= 10.0:
 		world_time_save_clock = 0.0
 		_save_world_elapsed_time()
+	# World construction yields across frames on mobile; don't touch scene references until ready.
+	if sun == null or world_environment == null:
+		return
 	day_phase = fposmod(day_phase + delta / day_cycle_seconds, 1.0)
 	var sun_angle := day_phase * TAU
 	var daylight := sin(sun_angle)
